@@ -2,7 +2,8 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>PyLab - Học Python</title>
+<title>dolqzr - Học lập trình</title>
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAABIUlEQVR4nO3cywnDMBQAwSikHfdfQ6pSSpAgRnPwztkY4UWH59+Yc85XmLdewNMVACsAVgCsAFgBsAJgBcAKgBUAKwBWAKwAWAGwAmAFwAqAFQArAFYArABYAbACYAXACoAVACsAVgCsAFgBsAJgBcA+qwPGGMuTPPUbjzuuTTsAKwBWAKwAWAGwAmAFwAqAFQAbp39VsDM9Sqen+nYAVgCsAFgBsAJgBcAKgBUAWz6SvNvuoLM7sH2v65/lcO0ArABYAbACYAXACoAVACsAVgCsANjxWxG7nvLGdTsAKwBWAKwAWAGwAmAFwAqAFQArAFYArABYAbACYAXACoAVACsAVgCsAFgBsAJgBcAKgBUAKwBWAKwAWAGwAmAFwAqA/QDBshjd+LUUMQAAAABJRU5ErkJggg==">
 <meta name="claude:search" content="Trang học lập trình bằng tiếng Việt: Python từ cơ bản đến thuật toán, an ninh mạng phòng thủ và AI nhập môn, kèm khóa C, C++, C#, Java, Rust chia chương. Người học đọc bài, viết và chạy code trong trình soạn thảo giống VS Code có gạch đỏ chỗ sai, làm bài tập chấm tự động và dùng các công cụ nhỏ. Giao diện tối, giống một IDE online.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -27,7 +28,7 @@ header b{font-size:18px;margin-right:10px;color:var(--acc)}#logo{border-radius:6
 nav button{background:none;border-color:transparent}nav button.on{background:var(--panel2);border-color:var(--acc)}
 #prog{margin-left:auto;color:var(--dim);font-size:13px}
 </style>
-<header><img id="logo" alt="" width="30" height="30" hidden><b id="brand">PyLab</b>
+<header><img id="logo" alt="" width="30" height="30" hidden><b id="brand">dolqzr</b>
 <nav id="nav"><button data-v="learn" class="on">📘 Bài học</button><button data-v="play">💻 Viết code</button><button data-v="lang">🌐 C · C++ · C# · Java · Rust</button><button data-v="tools">🧰 Công cụ</button><button data-v="road">🗺️ Lộ trình</button><button data-v="errs">🐞 Tra lỗi</button><button data-v="admin">⚙️ Tùy chỉnh</button></nav>
 <div id="prog"></div></header>
 
@@ -2281,8 +2282,8 @@ $('toolgrid').innerHTML=TOOLS.map((t,i)=>`<div class="box"><b>${t[0]}</b><span c
 $('toolgrid').onclick=async e=>{const d=e.target.dataset;if(d.run){const o=$('to'+d.run);try{o.textContent=await TOOLS[d.run][2]($('ti'+d.run).value)}catch(x){o.textContent='Dữ liệu không hợp lệ: '+x.message}}if(d.code)tryCode(TOOLS[d.code][3])};
 
 /* ---------- Tùy chỉnh ---------- */
-const SITE={name:"PyLab",logo:""}; /*SITE*/
-let site={...SITE,...store.get('site',{})}, draftLogo=site.logo;
+const SITE={name:"dolqzr",logo:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAABIUlEQVR4nO3cywnDMBQAwSikHfdfQ6pSSpAgRnPwztkY4UWH59+Yc85XmLdewNMVACsAVgCsAFgBsAJgBcAKgBUAKwBWAKwAWAGwAmAFwAqAFQArAFYArABYAbACYAXACoAVACsAVgCsAFgBsAJgBcA+qwPGGMuTPPUbjzuuTTsAKwBWAKwAWAGwAmAFwAqAFQAbp39VsDM9Sqen+nYAVgCsAFgBsAJgBcAKgBUAWz6SvNvuoLM7sH2v65/lcO0ArABYAbACYAXACoAVACsAVgCsANjxWxG7nvLGdTsAKwBWAKwAWAGwAmAFwAqAFQArAFYArABYAbACYAXACoAVACsAVgCsAFgBsAJgBcAKgBUAKwBWAKwAWAGwAmAFwAqA/QDBshjd+LUUMQAAAABJRU5ErkJggg=="}; /*SITE*/
+let site={...SITE}, draftLogo=site.logo;
 const siteLine=()=>'const SITE='+JSON.stringify({name:$('sname').value.trim()||'PyLab',logo:draftLogo}).replace(/</g,'\\u003c')+'; /*SITE*/';
 function brand(){$('brand').textContent=site.name;document.title=site.name+' - Học lập trình';$('logo').hidden=!site.logo;if(site.logo)$('logo').src=site.logo;$('sname').value=site.name;$('sline').value=siteLine()}
 $('slogo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const s=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,96,96);draftLogo=c.toDataURL('image/png');$('sline').value=siteLine();$('smsg').textContent='Đã nhận ảnh. Bấm “Xem thử”.'};im.onerror=()=>$('smsg').textContent='File này không phải ảnh đọc được.';im.src=r.result};r.readAsDataURL(f)};
@@ -2337,6 +2338,22 @@ CSS:'color:|Màu chữ;background|Nền;margin|Khoảng cách ngoài;padding|Kho
 JavaScript:'const |Hằng;let |Biến;=>|Hàm mũi tên;document.write(|Ghi ra trang;console.log(|In ra bảng điều khiển;addEventListener(|Nghe sự kiện;fetch(|Gọi máy chủ;textContent|Đặt chữ an toàn;innerHTML|Chèn HTML, cẩn thận XSS',
 SQL:'SELECT|Lấy dữ liệu;FROM|Từ bảng nào;WHERE|Điều kiện lọc;INSERT|Thêm dòng;UPDATE|Sửa dòng;DELETE|Xóa dòng;JOIN|Ghép bảng;CREATE TABLE|Tạo bảng',
 'Bảo mật web':'XSS|Chèn mã vào trang; chống bằng escape đầu ra;SQL injection|Đổi câu SQL qua ô nhập; chống bằng tham số ?;CSRF|Lừa trình duyệt gửi yêu cầu; chống bằng token;IDOR|Xem dữ liệu người khác bằng cách đổi ID; chống bằng kiểm tra quyền;Bug bounty|Chỉ kiểm thử trang có công bố chương trình, đúng phạm vi;Nơi luyện|PortSwigger Web Security Academy, TryHackMe, picoCTF, OWASP Juice Shop'};
+const M={
+Python:'float(|Đổi sang số thực;str(|Đổi sang chuỗi;list(|Tạo danh sách;dict(|Tạo từ điển;set(|Tập không trùng;tuple(|Danh sách không sửa được;type(|Xem kiểu;elif |Nếu khác;else|Còn lại;break|Thoát vòng lặp;continue|Sang lượt sau;pass|Không làm gì;lambda|Hàm ngắn;yield|Sinh từng giá trị;with |Mở và tự đóng;raise |Ném lỗi;finally|Luôn chạy;assert |Kiểm tra điều phải đúng;sum(|Tính tổng;max(|Lớn nhất;min(|Nhỏ nhất;sorted(|Trả bản đã sắp xếp;enumerate(|Lặp kèm vị trí;zip(|Ghép nhiều dãy;map(|Áp hàm cho từng phần tử;filter(|Lọc;abs(|Giá trị tuyệt đối;round(|Làm tròn;.split(|Tách chuỗi;.join(|Nối chuỗi;.strip(|Bỏ khoảng trắng hai đầu;.replace(|Thay thế;.upper(|Viết hoa;.lower(|Viết thường;.get(|Lấy theo khóa an toàn;.items(|Cặp khóa và giá trị;.pop(|Lấy ra và xóa;.sort(|Sắp xếp tại chỗ',
+C:'char |Ký tự;float |Số thực;double |Số thực chính xác hơn;void |Không có giá trị;if |Nếu;else|Còn lại;for |Vòng lặp;while |Lặp khi đúng;do {|Chạy trước rồi xét;switch|Chọn nhiều nhánh;break|Thoát vòng;return|Trả kết quả;sizeof|Số byte;const |Không đổi;typedef|Đặt tên kiểu;enum |Liệt kê;#define|Tạo hằng hoặc macro;puts(|In một dòng;fgets(|Đọc dòng có giới hạn;snprintf(|Ghi chuỗi có giới hạn;strcmp(|So sánh chuỗi;memcpy(|Chép bộ nhớ;realloc(|Đổi kích thước;fclose(|Đóng file;fprintf(|Ghi vào file',
+'C++':'#include|Nạp thư viện;using namespace|Dùng không gian tên;endl|Xuống dòng;map<|Khóa và giá trị;set<|Tập không trùng;stack<|Vào sau ra trước;queue<|Vào trước ra trước;.push_back(|Thêm cuối;.size(|Số phần tử;.begin(|Đầu dãy;.end(|Cuối dãy;template|Kiểu tổng quát;virtual|Cho lớp con viết đè;override|Đang viết đè;public:|Phần công khai;private:|Phần riêng tư;try|Thử đoạn dễ lỗi;catch|Bắt lỗi;throw|Ném lỗi;make_unique|Con trỏ tự giải phóng',
+'C#':'int |Số nguyên;string |Chuỗi;bool |Đúng sai;List<|Danh sách;Dictionary<|Khóa và giá trị;class |Tạo lớp;interface |Giao diện;record |Kiểu dữ liệu gọn;async |Hàm bất đồng bộ;await |Chờ kết quả;try|Thử đoạn dễ lỗi;catch|Bắt lỗi;.Where(|Lọc;.Select(|Biến đổi;.Sum(|Tổng;int.Parse(|Đổi chuỗi sang số',
+Java:'int |Số nguyên;String |Chuỗi;boolean |Đúng sai;private |Chỉ trong lớp;final |Không đổi;extends|Kế thừa;implements|Thực hiện giao diện;interface |Giao diện;@Override|Viết đè;ArrayList|Danh sách co giãn;HashMap|Khóa và giá trị;try|Thử đoạn dễ lỗi;catch|Bắt lỗi;throw |Ném lỗi;.equals(|So sánh nội dung;.length|Độ dài;import |Nạp thư viện',
+Rust:'struct |Gom dữ liệu;enum |Liệt kê;impl |Cài đặt hàm cho kiểu;trait |Hành vi chung;pub |Công khai;use |Nạp thư viện;&mut |Mượn để sửa;String::from|Tạo chuỗi;Some(|Có giá trị;None|Không có;Ok(|Thành công;Err(|Lỗi;.unwrap()|Lấy giá trị, dừng nếu lỗi;.iter()|Duyệt phần tử;.collect()|Gom thành tập',
+HTML:'<!DOCTYPE|Khai báo HTML5;<html|Gốc của trang;<head|Thông tin trang;<title|Tên trên tab;<meta|Mô tả, mã chữ;<body|Nội dung;<h2|Tiêu đề phụ;<span|Khối trong dòng;<br|Xuống dòng;<li|Mục danh sách;<ol|Danh sách đánh số;<tr|Hàng bảng;<td|Ô bảng;<label|Nhãn ô nhập;<select|Hộp chọn;<textarea|Ô nhập nhiều dòng;<nav|Thanh điều hướng;<header|Đầu trang;<footer|Chân trang;<section|Một phần;<iframe|Nhúng trang khác;<video|Phim;<audio|Âm thanh;<canvas|Vùng vẽ;<link|Gắn file ngoài',
+CSS:'width|Rộng;height|Cao;text-align|Căn chữ;font-family|Phông chữ;font-weight|Độ đậm;flex-direction|Hướng xếp;justify-content|Căn theo trục chính;align-items|Căn theo trục phụ;gap|Khoảng giữa;grid|Bố cục lưới;position|Cách định vị;z-index|Lớp trên dưới;border-radius|Bo góc;box-shadow|Đổ bóng;:hover|Khi rê chuột;@media|Theo cỡ màn hình;transition|Chuyển động mượt;opacity|Độ mờ',
+JavaScript:'function|Tạo hàm;return|Trả kết quả;if |Nếu;for |Vòng lặp;.map(|Biến đổi mảng;.filter(|Lọc mảng;.reduce(|Gộp thành một;.push(|Thêm cuối;.forEach(|Lặp mảng;.length|Độ dài;getElementById(|Tìm theo id;querySelector(|Tìm theo bộ chọn;JSON.parse(|Chuỗi sang đối tượng;JSON.stringify(|Đối tượng sang chuỗi;async |Hàm bất đồng bộ;await |Chờ kết quả;setTimeout(|Chạy sau một lúc;===|So sánh bằng đúng kiểu',
+SQL:'ORDER BY|Sắp xếp;GROUP BY|Gom nhóm;HAVING|Lọc nhóm;LIMIT|Giới hạn số dòng;DISTINCT|Bỏ trùng;COUNT(|Đếm;SUM(|Tổng;AVG(|Trung bình;LIKE|Tìm theo mẫu;ALTER TABLE|Sửa bảng;DROP TABLE|Xóa hẳn bảng;PRIMARY KEY|Khóa chính',
+PHP:'<?php|Bắt đầu mã PHP;echo |In ra;$_GET|Dữ liệu trên địa chỉ, phải kiểm tra;$_POST|Dữ liệu form gửi lên, phải kiểm tra;function |Tạo hàm;foreach|Lặp mảng;htmlspecialchars(|Chống XSS;password_hash(|Băm mật khẩu;prepare(|Truy vấn chống SQL injection',
+Go:'package |Gói;func |Tạo hàm;fmt.Println(|In một dòng;var |Tạo biến;:=|Khai báo và gán;for |Vòng lặp;go |Chạy song song;chan |Kênh truyền dữ liệu;defer |Chạy khi hàm kết thúc',
+'Linux và Bash':'ls|Liệt kê file;cd |Đổi thư mục;pwd|Thư mục hiện tại;mkdir |Tạo thư mục;cp |Chép;mv |Chuyển hoặc đổi tên;rm |Xóa, cẩn thận vì khó lấy lại;cat |Xem file;grep |Tìm chữ;find |Tìm file;chmod |Đổi quyền;sudo |Chạy quyền quản trị;ps|Xem tiến trình;curl |Gửi yêu cầu web;ssh |Đăng nhập máy từ xa;man |Xem hướng dẫn lệnh',
+Git:'git init|Tạo kho;git clone|Tải kho về;git status|Xem thay đổi;git add|Chọn file;git commit|Lưu phiên bản;git push|Đẩy lên GitHub;git pull|Kéo về;git branch|Quản lý nhánh;git merge|Gộp nhánh;git log|Lịch sử'};
+for(const [k,v] of Object.entries(M))D[k]=D[k]?D[k]+';'+v:v;
 // Tách mục theo dấu ; đứng ngay trước một tên lệnh
 const items=s=>s.split(/;(?=[^;|]+\|)/).map(x=>x.split('|'));
 
@@ -2363,6 +2380,57 @@ $('explain').onclick=()=>{
  const list=items(D[LG[lk].name]);
  views.exp=getCode().split('\n').map((s,i)=>{const hit=list.filter(([c])=>s.includes(c));return hit.length?`<div class="box"><b>Dòng ${i+1}</b> <code>${esc(s.trim())}</code><br>${hit.map(([c,m])=>`<code class="w">${esc(c)}</code> ${esc(m)}`).join('<br>')}</div>`:''}).join('')||'Chưa nhận ra lệnh nào.';show('exp');
 };
+})();
+</script>
+<script>
+(()=>{
+// ext: [tên, mã LG, chế độ tô màu, code mẫu]
+const P={py:['Python','py','python','print("Xin chào")\n'],
+c:['C','c','c','#include <stdio.h>\n\nint main(void) {\n    printf("Xin chao\\n");\n    return 0;\n}\n'],
+cpp:['C++','cpp','cpp','#include <iostream>\n\nint main() {\n    std::cout << "Xin chao";\n    return 0;\n}\n'],
+cs:['C#','cs','csharp','using System;\n\nConsole.WriteLine("Xin chao");\n'],
+java:['Java','java','java','public class Main {\n    public static void main(String[] args) {\n        System.out.println("Xin chao");\n    }\n}\n'],
+rs:['Rust','rust','rust','fn main() {\n    println!("Xin chao");\n}\n'],
+html:['HTML','html','html','<h1>Xin chào</h1>\n'],
+css:['CSS','css','html','<style>\n  h1 { color: teal; }\n</style>\n<h1>Xin chào</h1>\n'],
+js:['JavaScript','js','html','<script>\ndocument.write("Xin chào");\n<\/script>\n'],
+sql:['SQL','sql','sql',"SELECT 'Xin chao';\n"],
+php:['PHP','php','php','<?php\necho "Xin chao";\n'],
+go:['Go','go','go','package main\n\nimport "fmt"\n\nfunc main() {\n    fmt.Println("Xin chao")\n}\n']};
+const ext=()=>{const e=file.split('.').pop();return P[e]?e:'py'};
+const other=()=>mode==='play'&&ext()!=='py';
+
+const sel=document.createElement('select');sel.style.width='auto';sel.setAttribute('aria-label','Chọn ngôn ngữ');
+sel.innerHTML=Object.entries(P).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');
+const oldBar=fileBar;fileBar=()=>{oldBar();sel.value=ext();$('files').prepend(sel)};
+sel.onchange=()=>{if(busy)stop();const k=sel.value,n='main.'+k;if(!(n in files)||(k==='py'&&!files[n].trim()))files[n]=P[k][3];file=n;store.set('files',files);fileBar();setCode(files[n]);term('<span class="d">Bấm nút chạy.</span>')};
+
+const oldSet=setCode;setCode=s=>{if(other()&&s===P.py[3])s=P[ext()][3];oldSet(s);
+ if(mode==='play'){$('run').textContent=['py','html','css','js'].includes(ext())?'▶ Chạy (Ctrl+Enter)':'⧉ Chép & chạy online';if(ed)monaco.editor.setModelLanguage(ed.getModel(),P[ext()][2])}};
+const oldLint=lintSoon;lintSoon=()=>{if(!other())return oldLint();clearTimeout(lintT);lintId++;
+ if(ed)monaco.editor.setModelLanguage(ed.getModel(),P[ext()][2]);
+ lintT=setTimeout(()=>{if(other())markers(checkC(getCode(),P[ext()][1]))},500)};
+for(const k of ['php','go'])P[k].skip=1;
+const prevCheck=checkC;checkC=(s,k)=>k==='php'||k==='go'?[]:prevCheck(s,k);
+
+const oldRunPy=run;run=(grade,again)=>{
+ if(!other())return oldRunPy(grade,again);
+ const k=ext(),src=getCode();
+ if(['html','css','js'].includes(k)){term('');const f=document.createElement('iframe');f.sandbox='allow-scripts';f.title='Xem trước';f.style.cssText='width:100%;height:260px;background:#fff;border:0';f.srcdoc='<meta charset="utf-8">'+src;$('out').append(f);return}
+ const url=LG[P[k][1]]?.run||'https://onecompiler.com/';
+ const msg=t=>term(`${t}\nTrang này không tự chạy được ${P[k][0]}. Mở <a href="${url}" target="_blank" rel="noopener" style="color:var(--acc)">trình chạy online</a>, chọn ${P[k][0]}, dán code rồi bấm Run.`);
+ msg('Hãy bôi đen code rồi chép.');
+ navigator.clipboard?.writeText(src).then(()=>msg('<span class="g">✓ Đã chép code.</span>'),()=>{});
+};
+
+const oldEx=$('explain').onclick;$('explain').onclick=()=>{
+ if(!other())return oldEx();
+ const name=P[ext()][0],rows=[...$('wl').querySelectorAll('h3')].find(h=>h.textContent===name);
+ const list=rows?[...rows.nextElementSibling.rows].map(r=>[r.cells[0].textContent,r.cells[1].textContent]):[];
+ views.exp=getCode().split('\n').map((s,i)=>{const hit=list.filter(([c])=>s.includes(c));return hit.length?`<div class="box"><b>Dòng ${i+1}</b> <code>${esc(s.trim())}</code><br>${hit.map(([c,m])=>`<code class="w">${esc(c)}</code> ${esc(m)}`).join('<br>')}</div>`:''}).join('')||'Chưa nhận ra lệnh nào.';show('exp');
+};
+// Ô tìm kiếm trống để bảng tra có đủ mục khi giải thích
+const ex=$('explain').onclick;$('explain').onclick=()=>{if(other()&&$('wq').value){$('wq').value='';$('wq').oninput()}ex()};
 })();
 </script>
 </body>
