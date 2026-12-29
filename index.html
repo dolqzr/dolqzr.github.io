@@ -1,0 +1,2369 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>PyLab - Học Python</title>
+<meta name="claude:search" content="Trang học lập trình bằng tiếng Việt: Python từ cơ bản đến thuật toán, an ninh mạng phòng thủ và AI nhập môn, kèm khóa C, C++, C#, Java, Rust chia chương. Người học đọc bài, viết và chạy code trong trình soạn thảo giống VS Code có gạch đỏ chỗ sai, làm bài tập chấm tự động và dùng các công cụ nhỏ. Giao diện tối, giống một IDE online.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0f1117;--panel:#171a23;--panel2:#1f2330;--line:#2c3243;--text:#e6e8ee;--dim:#98a0b3;--acc:#4f9cf9;--ok:#3ecf8e;--err:#ff5d6c;--warn:#f2b84b;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--ok);border-color:var(--ok);color:#06251a;font-weight:600}
+input,textarea,select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;width:100%}
+pre,code,.mono{font-family:Consolas,"Cascadia Code",Menlo,monospace;font-size:13.5px}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;white-space:pre-wrap}
+h1,h2,h3{line-height:1.3;margin:.2em 0 .5em}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+header b{font-size:18px;margin-right:10px;color:var(--acc)}#logo{border-radius:6px;object-fit:cover}#logo[hidden]{display:none}
+nav button{background:none;border-color:transparent}nav button.on{background:var(--panel2);border-color:var(--acc)}
+#prog{margin-left:auto;color:var(--dim);font-size:13px}
+</style>
+<header><img id="logo" alt="" width="30" height="30" hidden><b id="brand">PyLab</b>
+<nav id="nav"><button data-v="learn" class="on">📘 Bài học</button><button data-v="play">💻 Viết code</button><button data-v="lang">🌐 C · C++ · C# · Java · Rust</button><button data-v="tools">🧰 Công cụ</button><button data-v="road">🗺️ Lộ trình</button><button data-v="errs">🐞 Tra lỗi</button><button data-v="admin">⚙️ Tùy chỉnh</button></nav>
+<div id="prog"></div></header>
+
+<style>
+#work{display:grid;grid-template-columns:240px minmax(0,1fr) minmax(0,1.15fr);height:calc(100vh - 54px)}
+#work.play{grid-template-columns:minmax(0,1fr)}#work.play #side,#work.play #lesson{display:none}
+#side,#lesson{overflow:auto;border-right:1px solid var(--line)}
+#side{background:var(--panel);padding:8px}
+#side h4{margin:12px 6px 4px;color:var(--acc);font-size:13px}
+#side button{display:block;width:100%;text-align:left;background:none;border-color:transparent;padding:3px 8px;font-size:14px}
+#side button.on{background:var(--panel2);border-color:var(--line)}
+#lesson{padding:18px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:10px 0}
+#ide{display:flex;flex-direction:column;min-width:0;min-height:0}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:6px 8px;background:var(--panel);border-bottom:1px solid var(--line)}
+#langbar[hidden]{display:none}#langbar button.on{border-color:var(--acc);background:var(--panel2)}#langbar a{color:var(--acc);margin-left:auto}
+#files{display:none}#work.play #files{display:flex}
+#files button.on{border-bottom:2px solid var(--acc)}
+#editor{flex:1 1 55%;min-height:240px;position:relative}
+#editor textarea{height:100%;resize:none;border:0;border-radius:0;font-family:Consolas,Menlo,monospace}
+#status{font-size:13px;color:var(--dim);margin-left:auto}
+#tabs2 button.on{border-color:var(--acc)}
+#out{flex:1 1 35%;min-height:150px;overflow:auto;padding:10px;background:#0a0c11;border-top:1px solid var(--line);white-space:pre-wrap}
+.e{color:var(--err)}.g{color:var(--ok)}.w{color:var(--warn)}.d{color:var(--dim)}
+.prob{display:block;width:100%;text-align:left;margin:4px 0;white-space:normal}
+@media(max-width:900px){#work,#work.play{display:block;height:auto}#side{max-height:220px;border-bottom:1px solid var(--line)}#editor{height:55vh}#out{min-height:220px;max-height:60vh}}
+</style>
+<main id="work">
+<aside id="side"></aside>
+<article id="lesson"></article>
+<section id="ide">
+<div class="bar" id="files"></div>
+<div class="bar" id="langbar" hidden></div>
+<div class="bar"><button class="pri" id="run">▶ Chạy (Ctrl+Enter)</button><button id="stop">■ Dừng</button><button id="check">✔ Chấm bài</button><button id="explain">💡 Giải thích code</button><button id="copy">⧉ Chép</button><button id="reset">↺ Code mẫu</button><span id="status">Đang tải Python…</span></div>
+<div id="editor"></div>
+<div class="bar" id="tabs2"><button data-t="term" class="on">Kết quả</button><button data-t="prob">Lỗi (<span id="nerr">0</span>)</button><button data-t="exp">Giải thích</button></div>
+<div id="out" class="mono"></div>
+</section>
+</main>
+
+<style>
+.page{display:none;max-width:1000px;margin:auto;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+.grid .box{margin:0;display:flex;flex-direction:column;gap:8px}
+.page table{width:100%;border-collapse:collapse}.page td,.page th{border:1px solid var(--line);padding:7px;text-align:left;vertical-align:top}
+</style>
+<section class="page" id="tools"><h2>Công cụ</h2><p class="d">Dùng ngay. Bấm “Xem code Python” để học cách tự viết công cụ đó.</p><div class="grid" id="toolgrid"></div></section>
+<section class="page" id="road"></section>
+<section class="page" id="errs"></section>
+<section class="page" id="admin"><h2>Tùy chỉnh trang</h2>
+<div class="box"><label for="sname">Tên web</label><input id="sname" maxlength="30"><p><label for="slogo">Logo (chọn ảnh)</label><input id="slogo" type="file" accept="image/*"></p><button class="pri" id="ssave">Xem thử</button> <button id="sdef">Về mặc định</button> <button id="scopy">Chép dòng cấu hình</button><p class="d" id="smsg">“Xem thử” chỉ đổi trên trình duyệt này.</p><textarea id="sline" rows="3" readonly aria-label="Dòng cấu hình"></textarea></div>
+<div class="box"><h3>Đổi cho tất cả người xem</h3>Mở file index.html, tìm dòng có chữ <code>/*SITE*/</code>, thay cả dòng bằng dòng cấu hình ở trên, lưu lại rồi tải file lên hosting. Chỉ người giữ tài khoản hosting mới đổi được trang thật.</div>
+<div class="box"><h3>Tên miền riêng</h3>1. Đưa file index.html lên GitHub Pages hoặc Netlify (có sẵn địa chỉ miễn phí).<br>2. Muốn tên như <code>tenban.com</code> thì mua ở nhà cung cấp tên miền.<br>3. Trong phần cài đặt hosting, thêm tên miền đó và làm theo hướng dẫn cấu hình DNS.</div></section>
+
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
+<script id="data">
+const R=String.raw;
+const L=[];
+let PH='';
+function add(t,what,when,code,task,check,sol){L.push({ph:PH,t,what,when,code,task,check,sol})}
+
+PH='1. Nhập môn';
+add('In ra màn hình','print() đưa dữ liệu ra màn hình. Dấu # bắt đầu một ghi chú, Python bỏ qua.','Xem kết quả, báo cho người dùng, tìm lỗi.',
+R`# Dòng này là ghi chú
+print("Xin chào!")
+print("Python", 3, sep=" - ")
+print("Không xuống dòng", end=" ")
+print("vẫn cùng dòng")`,'In ra đúng dòng: Hello PyLab',R`assert "Hello PyLab" in _out, "Chưa thấy dòng Hello PyLab"`,R`print("Hello PyLab")`);
+add('Biến và kiểu dữ liệu','Biến là tên gắn với một giá trị. Kiểu cơ bản: int (số nguyên), float (số thực), str (chuỗi), bool (đúng/sai), None.','Lưu lại dữ liệu để dùng nhiều lần: tên, điểm, giá tiền.',
+R`ten = "An"
+tuoi = 17
+diem = 8.5
+dau = True
+print(ten, tuoi, diem, dau)
+print(type(tuoi), type(diem))
+print(f"{ten} năm nay {tuoi} tuổi")`,'Tạo biến a = 5, b = 7 và biến tong là tổng của chúng.',R`assert a==5 and b==7 and tong==12, "Cần a=5, b=7, tong=a+b"`,R`a = 5
+b = 7
+tong = a + b
+print(tong)`);
+add('Toán tử','+ - * / là bốn phép tính; // chia lấy phần nguyên; % lấy dư; ** lũy thừa. and, or, not ghép điều kiện.','Tính toán, kiểm tra chẵn lẻ (n % 2), đổi giây ra phút.',
+R`print(17 / 5, 17 // 5, 17 % 5, 2 ** 10)
+giay = 3725
+print(giay // 3600, "giờ", giay % 3600 // 60, "phút", giay % 60, "giây")
+print(5 > 3 and not 2 > 4)`,'Với n = 1234, tạo biến cuoi là chữ số cuối của n (dùng %).',R`assert cuoi==4`,R`n = 1234
+cuoi = n % 10`);
+add('Chuỗi (str)','Chuỗi là dãy ký tự. Cắt bằng [đầu:cuối], có nhiều hàm: upper, lower, split, join, replace, strip.','Xử lý tên, email, nội dung file, log.',
+R`s = "  Lap trinh Python  ".strip()
+print(s.upper(), len(s))
+print(s[0], s[-1], s[0:3], s[::-1])
+tu = s.split()
+print(tu, "-".join(tu))`,'Cho s = "python", tạo biến r là chuỗi đảo ngược, viết hoa.',R`assert r=="NOHTYP"`,R`s = "python"
+r = s[::-1].upper()`);
+add('Nhập dữ liệu','input() đọc một dòng người dùng gõ và luôn trả về chuỗi. Dùng int() hoặc float() để đổi sang số.','Chương trình cần hỏi người dùng. Ở đây ô nhập hiện ngay trong khung Kết quả.',
+R`ten = input("Tên bạn: ")
+nam = int(input("Năm sinh: "))
+print(f"Chào {ten}, năm 2030 bạn {2030 - nam} tuổi")`,'Viết hàm doi(s) nhận chuỗi số và trả về số đó nhân 2.',R`assert doi("21")==42`,R`def doi(s):
+    return int(s) * 2`);
+add('Điều kiện if','if / elif / else chọn nhánh chạy theo điều kiện. Khối bên trong phải thụt vào 4 dấu cách.','Xếp loại, kiểm tra đăng nhập, phân quyền.',
+R`diem = 7.2
+if diem >= 8:
+    print("Giỏi")
+elif diem >= 6.5:
+    print("Khá")
+else:
+    print("Cần cố gắng")`,'Viết hàm chan_le(n) trả về "chẵn" hoặc "lẻ".',R`assert chan_le(4)=="chẵn" and chan_le(7)=="lẻ"`,R`def chan_le(n):
+    return "chẵn" if n % 2 == 0 else "lẻ"`);
+add('Vòng lặp for','for đi qua từng phần tử. range(a, b) sinh các số từ a đến b-1.','Khi biết trước cần lặp bao nhiêu lần hoặc duyệt một danh sách.',
+R`for i in range(1, 6):
+    print(i, "*" * i)
+for i, c in enumerate("abc"):
+    print(i, c)`,'Tính tổng các số từ 1 đến 100 vào biến s.',R`assert s==5050`,R`s = 0
+for i in range(1, 101):
+    s += i`);
+add('Vòng lặp while','while lặp khi điều kiện còn đúng. break thoát vòng, continue bỏ qua lượt hiện tại.','Khi chưa biết số lần lặp: hỏi đến khi nhập đúng, chạy menu.',
+R`n = 100
+buoc = 0
+while n > 1:
+    n //= 2
+    buoc += 1
+print("Chia đôi", buoc, "lần")`,'Viết hàm dem_chu_so(n) đếm số chữ số của số nguyên dương.',R`assert dem_chu_so(7)==1 and dem_chu_so(12345)==5`,R`def dem_chu_so(n):
+    d = 0
+    while n > 0:
+        n //= 10
+        d += 1
+    return d`);
+
+PH='2. Cấu trúc dữ liệu và hàm';
+add('List','Danh sách có thứ tự, sửa được. append, insert, remove, pop, sort.','Lưu nhiều phần tử cùng loại: điểm cả lớp, danh sách việc cần làm.',
+R`ds = [5, 2, 9]
+ds.append(1)
+ds.sort()
+print(ds, ds[0], ds[-1], sum(ds), max(ds))
+ds.remove(2)
+print(ds, ds.pop(), ds)`,'Cho ds = [3, 8, 1, 6], tạo list chan chứa các số chẵn.',R`assert chan==[8,6]`,R`ds = [3, 8, 1, 6]
+chan = [x for x in ds if x % 2 == 0]`);
+add('Tuple và Set','Tuple giống list nhưng không sửa được. Set không trùng lặp và kiểm tra “có trong đó không” rất nhanh.','Tuple cho tọa độ, trả nhiều giá trị. Set để lọc trùng, so sánh hai nhóm.',
+R`diem = (3, 4)
+x, y = diem
+print(x, y)
+a = {1, 2, 3, 3}
+b = {3, 4}
+print(a, a & b, a | b, a - b)`,'Cho ds = [1,1,2,3,3,3], tạo biến n là số giá trị khác nhau.',R`assert n==3`,R`ds = [1,1,2,3,3,3]
+n = len(set(ds))`);
+add('Dictionary','Lưu cặp khóa: giá trị, tra theo khóa rất nhanh.','Hồ sơ người dùng, đếm tần suất, cấu hình, dữ liệu JSON.',
+R`hs = {"ten": "Lan", "lop": "12A"}
+hs["diem"] = 9
+for k, v in hs.items():
+    print(k, "=", v)
+print(hs.get("tuoi", "chưa có"))`,'Đếm số lần xuất hiện mỗi chữ trong "banana" vào dict dem.',R`assert dem=={"b":1,"a":3,"n":2}`,R`dem = {}
+for c in "banana":
+    dem[c] = dem.get(c, 0) + 1`);
+add('Hàm','def gói một đoạn code thành tên để gọi lại. return trả kết quả. Tham số có thể có giá trị mặc định.','Khi một đoạn code lặp lại, hoặc để chia bài lớn thành phần nhỏ.',
+R`def bmi(nang, cao=1.7):
+    """Tính chỉ số khối cơ thể."""
+    return round(nang / cao ** 2, 1)
+
+print(bmi(60))
+print(bmi(cao=1.6, nang=50))`,'Viết hàm la_nguyen_to(n) trả về True/False.',R`assert [i for i in range(20) if la_nguyen_to(i)]==[2,3,5,7,11,13,17,19]`,R`def la_nguyen_to(n):
+    if n < 2:
+        return False
+    for i in range(2, int(n ** 0.5) + 1):
+        if n % i == 0:
+            return False
+    return True`);
+add('Xử lý lỗi try/except','Bắt lỗi lúc chạy để chương trình không bị sập. finally luôn chạy. raise tự ném lỗi.','Đọc dữ liệu người dùng nhập, mở file, gọi mạng.',
+R`for v in ["10", "abc", "0"]:
+    try:
+        print(100 / int(v))
+    except ValueError:
+        print(v, "không phải số")
+    except ZeroDivisionError:
+        print("Không chia được cho 0")`,'Viết hàm chia(a, b) trả về None khi b bằng 0.',R`assert chia(6,3)==2 and chia(1,0) is None`,R`def chia(a, b):
+    try:
+        return a / b
+    except ZeroDivisionError:
+        return None`);
+add('Đọc ghi file','open() mở file; with tự đóng file. "w" ghi mới, "a" ghi thêm, "r" đọc. Ở đây file nằm tạm trong trình duyệt.','Lưu dữ liệu, đọc log, xuất báo cáo.',
+R`with open("ghi_chu.txt", "w", encoding="utf-8") as f:
+    f.write("dòng 1\ndòng 2\n")
+
+with open("ghi_chu.txt", encoding="utf-8") as f:
+    for dong in f:
+        print(dong.strip())`,'Ghi 3 dòng vào a.txt rồi đọc số dòng vào biến n.',R`assert n==3`,R`with open("a.txt", "w") as f:
+    f.write("1\n2\n3\n")
+with open("a.txt") as f:
+    n = len(f.readlines())`);
+add('Module và thư viện','import dùng code có sẵn: math, random, datetime, os… Trên máy thật, cài thêm bằng pip.','Đừng viết lại thứ đã có.',
+R`import math, random
+from datetime import date
+print(math.sqrt(144), math.pi)
+print(random.randint(1, 6), random.choice(["kéo", "búa", "bao"]))
+print((date(2030, 6, 25) - date.today()).days, "ngày nữa")`,'Dùng math tính giai thừa của 10 vào biến g.',R`assert g==3628800`,R`import math
+g = math.factorial(10)`);
+
+PH='3. Trung cấp';
+add('Comprehension và lambda','Viết gọn việc tạo list/dict. lambda là hàm ngắn không tên, hay dùng với sorted, map, filter.','Lọc và biến đổi dữ liệu trong một dòng dễ đọc.',
+R`bp = [x*x for x in range(10) if x % 2 == 0]
+print(bp)
+ds = [("An", 7), ("Bình", 9), ("Chi", 8)]
+print(sorted(ds, key=lambda p: p[1], reverse=True))
+print({ten: d for ten, d in ds})`,'Tạo list lp chứa lập phương của 1..5.',R`assert lp==[1,8,27,64,125]`,R`lp = [x**3 for x in range(1, 6)]`);
+add('Lập trình hướng đối tượng','class là khuôn tạo đối tượng. __init__ khởi tạo, self là chính đối tượng đó.','Khi dữ liệu và hành động đi cùng nhau: tài khoản, nhân vật game.',
+R`class TaiKhoan:
+    def __init__(self, chu, so_du=0):
+        self.chu = chu
+        self.so_du = so_du
+
+    def nap(self, tien):
+        if tien <= 0:
+            raise ValueError("Số tiền phải dương")
+        self.so_du += tien
+
+tk = TaiKhoan("An")
+tk.nap(500)
+print(tk.chu, tk.so_du)`,'Viết class HCN(dai, rong) có hàm dien_tich().',R`assert HCN(3,4).dien_tich()==12`,R`class HCN:
+    def __init__(self, dai, rong):
+        self.dai, self.rong = dai, rong
+    def dien_tich(self):
+        return self.dai * self.rong`);
+add('Kế thừa và đa hình','Lớp con nhận lại thuộc tính, hàm của lớp cha và có thể viết đè. super() gọi lớp cha.','Nhiều loại đối tượng giống nhau một phần.',
+R`class ConVat:
+    def __init__(self, ten):
+        self.ten = ten
+    def keu(self):
+        return "..."
+
+class Cho(ConVat):
+    def keu(self):
+        return "Gâu"
+
+class Meo(ConVat):
+    def keu(self):
+        return "Meo"
+
+for v in [Cho("Vàng"), Meo("Mun")]:
+    print(v.ten, v.keu())`,'Tạo class A có hàm f trả 1, class B kế thừa A, f trả super().f() + 1.',R`assert B().f()==2 and issubclass(B,A)`,R`class A:
+    def f(self):
+        return 1
+class B(A):
+    def f(self):
+        return super().f() + 1`);
+add('Generator và decorator','yield sinh từng giá trị khi cần, tiết kiệm bộ nhớ. Decorator bọc thêm việc quanh một hàm.','Đọc file rất lớn; đo thời gian, ghi log, kiểm tra quyền.',
+R`def dem(n):
+    for i in range(n):
+        yield i * i
+
+print(list(dem(5)))
+
+def ghi_log(ham):
+    def boc(*args):
+        print("Gọi", ham.__name__, args)
+        return ham(*args)
+    return boc
+
+@ghi_log
+def cong(a, b):
+    return a + b
+
+print(cong(2, 3))`,'Viết generator chan(n) sinh các số chẵn nhỏ hơn n.',R`assert list(chan(7))==[0,2,4,6]`,R`def chan(n):
+    for i in range(0, n, 2):
+        yield i`);
+add('JSON và Regex','json đổi qua lại giữa chuỗi và dict/list. re tìm kiếm theo mẫu.','Làm việc với API, trích email, IP, số điện thoại từ văn bản.',
+R`import json, re
+s = json.dumps({"ten": "An", "diem": [8, 9]}, ensure_ascii=False)
+print(s)
+print(json.loads(s)["diem"])
+van = "Liên hệ an@vd.com hoặc binh@truong.edu.vn"
+print(re.findall(r"[\w.]+@[\w.]+\w", van))`,'Dùng re lấy tất cả số trong "a12b7c300" vào list so (dạng int).',R`assert so==[12,7,300]`,R`import re
+so = [int(x) for x in re.findall(r"\d+", "a12b7c300")]`);
+add('Kiểm thử và gỡ lỗi','assert kiểm tra điều phải đúng. Đọc traceback từ dưới lên: loại lỗi trước, rồi đến số dòng.','Trước khi nộp bài hoặc sửa code cũ.',
+R`def tuyet_doi(x):
+    return x if x >= 0 else -x
+
+assert tuyet_doi(-3) == 3
+assert tuyet_doi(0) == 0
+print("Qua hết kiểm thử")`,'Sửa hàm: tb([2,4]) phải trả 3. Viết hàm tb(ds) và trả 0 nếu ds rỗng.',R`assert tb([2,4])==3 and tb([])==0`,R`def tb(ds):
+    return sum(ds) / len(ds) if ds else 0`);
+
+PH='4. Nền tảng đại học: thuật toán';
+add('Độ phức tạp Big O','Big O cho biết thời gian tăng thế nào khi dữ liệu lớn lên: O(1), O(log n), O(n), O(n log n), O(n²).','Chọn giải pháp đủ nhanh. Môn Cấu trúc dữ liệu & Giải thuật luôn hỏi.',
+R`n = 1000
+print("O(n)   :", n, "bước")
+print("O(n^2) :", n*n, "bước")
+print("O(log n):", n.bit_length(), "bước")`,'Viết hàm co_tong(ds, t) kiểm tra có 2 số tổng bằng t, chạy O(n) bằng set.',R`assert co_tong([2,7,11],9) and not co_tong([1,2],9) and not co_tong([5],10)`,R`def co_tong(ds, t):
+    da = set()
+    for x in ds:
+        if t - x in da:
+            return True
+        da.add(x)
+    return False`);
+add('Tìm kiếm nhị phân','Trên dãy đã sắp xếp, mỗi bước bỏ đi một nửa: O(log n).','Tra cứu trong dữ liệu lớn đã sắp xếp.',
+R`def tim(ds, x):
+    trai, phai = 0, len(ds) - 1
+    while trai <= phai:
+        giua = (trai + phai) // 2
+        if ds[giua] == x:
+            return giua
+        if ds[giua] < x:
+            trai = giua + 1
+        else:
+            phai = giua - 1
+    return -1
+
+print(tim([1, 3, 5, 7, 9, 11], 7))`,'Viết can(n) trả về phần nguyên căn bậc hai của n bằng tìm kiếm nhị phân.',R`assert can(0)==0 and can(15)==3 and can(16)==4`,R`def can(n):
+    l, r = 0, n
+    while l < r:
+        m = (l + r + 1) // 2
+        if m * m <= n:
+            l = m
+        else:
+            r = m - 1
+    return l`);
+add('Sắp xếp','Merge sort chia đôi, sắp từng nửa rồi trộn: O(n log n). Thực tế dùng sorted().','Hiểu tư duy chia để trị.',
+R`def merge_sort(a):
+    if len(a) <= 1:
+        return a
+    m = len(a) // 2
+    l, r = merge_sort(a[:m]), merge_sort(a[m:])
+    kq = []
+    while l and r:
+        kq.append(l.pop(0) if l[0] <= r[0] else r.pop(0))
+    return kq + l + r
+
+print(merge_sort([5, 2, 8, 1, 9, 3]))`,'Tự viết sap_xep(a) (bất kỳ thuật toán) không dùng sorted.',R`assert sap_xep([3,1,2,1])==[1,1,2,3] and sap_xep([])==[]`,R`def sap_xep(a):
+    a = a[:]
+    for i in range(len(a)):
+        for j in range(len(a) - 1 - i):
+            if a[j] > a[j+1]:
+                a[j], a[j+1] = a[j+1], a[j]
+    return a`);
+add('Stack và Queue','Stack vào sau ra trước; Queue vào trước ra trước (dùng deque).','Nút Hoàn tác, kiểm tra ngoặc; hàng đợi in, xử lý yêu cầu.',
+R`from collections import deque
+st = [1, 2, 3]
+print(st.pop())
+q = deque([1, 2, 3])
+print(q.popleft())`,'Viết dung(s) kiểm tra chuỗi ngoặc ()[]{} có hợp lệ.',R`assert dung("([]{})") and not dung("(]") and not dung("(")`,R`def dung(s):
+    cap = {")": "(", "]": "[", "}": "{"}
+    st = []
+    for c in s:
+        if c in cap:
+            if not st or st.pop() != cap[c]:
+                return False
+        else:
+            st.append(c)
+    return not st`);
+add('Đệ quy và quy hoạch động','Đệ quy là hàm tự gọi lại, cần điểm dừng. Quy hoạch động nhớ kết quả cũ để không tính lại.','Bài toán chia được thành bài con giống nhau.',
+R`from functools import lru_cache
+
+@lru_cache(maxsize=None)
+def fib(n):
+    return n if n < 2 else fib(n-1) + fib(n-2)
+
+print(fib(80))`,'Viết cach(n): số cách leo n bậc, mỗi lần 1 hoặc 2 bậc.',R`assert cach(1)==1 and cach(4)==5 and cach(40)==165580141`,R`def cach(n):
+    a, b = 1, 1
+    for _ in range(n):
+        a, b = b, a + b
+    return a`);
+add('Linked list và Cây','Mỗi nút giữ dữ liệu và liên kết tới nút khác. Cây tìm kiếm nhị phân: nhỏ bên trái, lớn bên phải.','Nền của cơ sở dữ liệu, hệ thống file.',
+R`class Nut:
+    def __init__(self, v):
+        self.v, self.trai, self.phai = v, None, None
+
+def chen(goc, v):
+    if goc is None:
+        return Nut(v)
+    if v < goc.v:
+        goc.trai = chen(goc.trai, v)
+    else:
+        goc.phai = chen(goc.phai, v)
+    return goc
+
+def duyet(g):
+    return duyet(g.trai) + [g.v] + duyet(g.phai) if g else []
+
+goc = None
+for x in [5, 2, 8, 1, 3]:
+    goc = chen(goc, x)
+print(duyet(goc))`,'Viết cao(cay) tính chiều cao, cây là tuple (trái, phải) hoặc None.',R`assert cao(None)==0 and cao((None,(None,None)))==2`,R`def cao(c):
+    return 0 if c is None else 1 + max(cao(c[0]), cao(c[1]))`);
+add('Đồ thị: BFS','Đồ thị gồm đỉnh và cạnh. BFS duyệt theo từng lớp, tìm đường ít cạnh nhất.','Bản đồ, mạng xã hội, sơ đồ mạng máy tính.',
+R`from collections import deque
+g = {"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": ["E"], "E": []}
+
+def bfs(s):
+    kc = {s: 0}
+    q = deque([s])
+    while q:
+        u = q.popleft()
+        for v in g[u]:
+            if v not in kc:
+                kc[v] = kc[u] + 1
+                q.append(v)
+    return kc
+
+print(bfs("A"))`,'Tạo biến d là khoảng cách từ "A" tới "E" trong đồ thị mẫu.',R`assert d==3`,R`d = 3`);
+add('Cơ sở dữ liệu SQL','SQLite lưu dữ liệu dạng bảng, truy vấn bằng SQL. Dấu ? giúp chống SQL injection.','Hầu hết ứng dụng web và phần mềm quản lý.',
+R`import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("create table hs(ten text, diem real)")
+db.executemany("insert into hs values(?, ?)", [("An", 8), ("Bình", 9.5)])
+for dong in db.execute("select * from hs where diem > ? order by diem desc", (7,)):
+    print(dong)`,'Tạo bảng trong bộ nhớ, thêm 3 dòng, lấy số dòng vào biến n bằng select count(*).',R`assert n==3`,R`import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("create table t(x)")
+db.executemany("insert into t values(?)", [(1,), (2,), (3,)])
+n = db.execute("select count(*) from t").fetchone()[0]`);
+
+PH='5. An ninh mạng (phòng thủ)';
+add('Đạo đức và pháp luật','Chỉ kiểm thử hệ thống của chính bạn hoặc được chủ cho phép bằng văn bản. Luyện tập trên phòng lab và CTF.','Trước mọi việc liên quan đến bảo mật.',
+R`duoc_phep = False
+he_thong_cua_toi = True
+if duoc_phep or he_thong_cua_toi:
+    print("Được kiểm thử trong phạm vi cho phép")
+else:
+    print("Dừng lại")`,'Viết hop_le(cua_toi, duoc_phep) trả True nếu được kiểm thử.',R`assert hop_le(True,False) and hop_le(False,True) and not hop_le(False,False)`,R`def hop_le(cua_toi, duoc_phep):
+    return cua_toi or duoc_phep`);
+add('Băm (hash)','Hàm băm biến dữ liệu thành dấu vân tay cố định, không đảo ngược. Đổi một ký tự là mã đổi hẳn.','Kiểm tra file tải về có bị sửa không.',
+R`import hashlib
+for s in ["hello", "Hello"]:
+    print(s, hashlib.sha256(s.encode()).hexdigest())`,'Tạo biến h là mã SHA-256 (hex) của "abc".',R`import hashlib
+assert h==hashlib.sha256(b"abc").hexdigest()`,R`import hashlib
+h = hashlib.sha256(b"abc").hexdigest()`);
+add('Lưu mật khẩu an toàn','Không lưu mật khẩu thô. Thêm muối ngẫu nhiên và dùng hàm băm chậm (PBKDF2, bcrypt, Argon2).','Mọi hệ thống có đăng nhập.',
+R`import hashlib, secrets, hmac
+
+def bam(mk, muoi=None):
+    muoi = muoi or secrets.token_bytes(16)
+    return muoi, hashlib.pbkdf2_hmac("sha256", mk.encode(), muoi, 100_000)
+
+muoi, luu = bam("MatKhau!2026")
+print("Đúng:", hmac.compare_digest(bam("MatKhau!2026", muoi)[1], luu))
+print("Sai :", hmac.compare_digest(bam("123456", muoi)[1], luu))`,'Viết manh(mk): True nếu dài >= 12, có chữ hoa, chữ thường và số.',R`assert manh("Abcdefgh1234") and not manh("abc") and not manh("abcdefgh1234")`,R`def manh(mk):
+    return (len(mk) >= 12 and any(c.isupper() for c in mk)
+            and any(c.islower() for c in mk) and any(c.isdigit() for c in mk))`);
+add('Mã hóa cổ điển','Caesar dịch chữ, XOR trộn với khóa. Chỉ để học ý tưởng, rất dễ phá; thực tế dùng AES qua thư viện uy tín.','Nhập môn mật mã, bài CTF cơ bản.',
+R`def caesar(s, k):
+    kq = ""
+    for c in s:
+        if c.isascii() and c.isalpha():
+            goc = ord("A") if c.isupper() else ord("a")
+            c = chr((ord(c) - goc + k) % 26 + goc)
+        kq += c
+    return kq
+
+ma = caesar("Hoc An Ninh Mang", 3)
+print(ma)
+print(caesar(ma, -3))`,'Viết xor(b, k) nhận bytes và số k, trả bytes đã XOR.',R`assert xor(xor(b"hi",42),42)==b"hi" and xor(b"A",1)==b"@"`,R`def xor(b, k):
+    return bytes(x ^ k for x in b)`);
+add('Phân tích log','Đọc nhật ký hệ thống để thấy dấu hiệu bất thường, ví dụ một IP đăng nhập sai liên tục.','Công việc hằng ngày của chuyên viên SOC (phòng thủ).',
+R`from collections import Counter
+log = """10:00 FAIL 10.0.0.5 admin
+10:01 FAIL 10.0.0.5 root
+10:01 OK 10.0.0.9 lan
+10:02 FAIL 10.0.0.5 admin"""
+sai = Counter(d.split()[2] for d in log.splitlines() if d.split()[1] == "FAIL")
+for ip, n in sai.items():
+    if n >= 3:
+        print("Cảnh báo:", ip, "sai", n, "lần")`,'Viết dem_fail(log) trả số dòng có chữ FAIL.',R`assert dem_fail("a FAIL\nb OK\nc FAIL")==2`,R`def dem_fail(log):
+    return sum("FAIL" in d for d in log.splitlines())`);
+add('Chống SQL injection','Ghép chuỗi người dùng vào SQL cho phép họ đổi câu lệnh. Truyền tham số bằng ? thì dữ liệu chỉ là dữ liệu.','Mọi truy vấn có dữ liệu từ người dùng.',
+R`import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("create table u(ten text)")
+db.execute("insert into u values('an')")
+nhap = "x' or '1'='1"
+print("Ghép chuỗi (SAI):", db.execute("select * from u where ten='" + nhap + "'").fetchall())
+print("Tham số (ĐÚNG):", db.execute("select * from u where ten=?", (nhap,)).fetchall())`,'Viết tim(db, ten) truy vấn an toàn bảng u(ten), trả list kết quả.',R`import sqlite3
+_d=sqlite3.connect(":memory:"); _d.execute("create table u(ten text)"); _d.execute("insert into u values('an')")
+assert len(tim(_d,"an"))==1 and tim(_d,"x' or '1'='1")==[]`,R`import sqlite3
+def tim(db, ten):
+    return db.execute("select * from u where ten=?", (ten,)).fetchall()`);
+add('Mạng và địa chỉ IP','Mỗi máy có địa chỉ IP; /24 là dải 256 địa chỉ. Trình duyệt không cho mở socket, phần socket hãy luyện trên máy thật.','Cấu hình mạng, tường lửa.',
+R`import ipaddress
+m = ipaddress.ip_network("192.168.1.0/24")
+print(m.num_addresses, m.netmask)
+ip = ipaddress.ip_address("192.168.1.77")
+print(ip in m, ip.is_private)`,'Tạo biến n là số địa chỉ trong mạng 10.0.0.0/28.',R`assert n==16`,R`import ipaddress
+n = ipaddress.ip_network("10.0.0.0/28").num_addresses`);
+
+PH='6. AI và dữ liệu';
+add('NumPy','Tính toán trên mảng số rất nhanh. Lần đầu chạy cần tải thư viện nên hơi lâu.','Nền của mọi thư viện AI.',
+R`import numpy as np
+a = np.array([[1, 2], [3, 4]])
+print(a * 2)
+print(a @ a)
+print(a.mean(), a.sum(axis=0))`,'Tạo mảng x = 0..9 và s là tổng bình phương.',R`assert int(s)==285`,R`import numpy as np
+x = np.arange(10)
+s = (x ** 2).sum()`);
+add('Thống kê dữ liệu','Trung bình, trung vị, độ lệch chuẩn mô tả dữ liệu.','Bước đầu trước khi huấn luyện mô hình.',
+R`import statistics as st
+d = [6, 7, 8, 8, 9, 3]
+print(st.mean(d), st.median(d), st.mode(d), st.stdev(d))`,'Viết chuan_hoa(ds) đưa về khoảng 0..1 (min-max).',R`assert chuan_hoa([2,4,6])==[0,0.5,1]`,R`def chuan_hoa(ds):
+    a, b = min(ds), max(ds)
+    return [(x - a) / (b - a) for x in ds]`);
+add('Hồi quy tuyến tính','Mô hình học đường thẳng y = w*x + b bằng gradient descent: chỉnh dần để sai số giảm.','Dự đoán số: giá nhà, điểm thi.',
+R`x = [1, 2, 3, 4, 5]
+y = [3, 5, 7, 9, 11]
+w, b = 0.0, 0.0
+for buoc in range(3000):
+    loi = [w*a + b - t for a, t in zip(x, y)]
+    w -= 0.02 * sum(e*a for e, a in zip(loi, x)) / len(x)
+    b -= 0.02 * sum(loi) / len(x)
+print(round(w, 2), round(b, 2))`,'Viết mse(du_doan, that) là trung bình bình phương sai số.',R`assert mse([1,2],[1,4])==2`,R`def mse(p, t):
+    return sum((a-b)**2 for a, b in zip(p, t)) / len(t)`);
+add('Phân loại kNN','Xem k điểm gần nhất rồi bầu theo đa số.','Phân loại đơn giản, hiểu ý tưởng “giống nhau thì cùng nhóm”.',
+R`from collections import Counter
+import math
+data = [((1,1),"mèo"), ((2,1),"mèo"), ((8,9),"chó"), ((9,8),"chó"), ((1,2),"mèo")]
+def knn(p, k=3):
+    gan = sorted(data, key=lambda d: math.dist(p, d[0]))[:k]
+    return Counter(n for _, n in gan).most_common(1)[0][0]
+print(knn((2,2)), knn((7,8)))`,'Viết kc(a, b) khoảng cách Euclid 2 điểm.',R`assert kc((0,0),(3,4))==5`,R`def kc(a, b):
+    return ((a[0]-b[0])**2 + (a[1]-b[1])**2) ** 0.5`);
+add('Mạng nơ-ron đầu tiên','Các lớp nơ-ron nhân trọng số, qua hàm kích hoạt, rồi lan truyền ngược để sửa trọng số. Ở đây học phép XOR.','Nền tảng của học sâu; sau đó học PyTorch trên máy thật.',
+R`import numpy as np
+np.random.seed(1)
+X = np.array([[0,0],[0,1],[1,0],[1,1]])
+y = np.array([[0],[1],[1],[0]])
+W1, b1 = np.random.randn(2,4), np.zeros(4)
+W2, b2 = np.random.randn(4,1), np.zeros(1)
+s = lambda z: 1 / (1 + np.exp(-z))
+for i in range(5000):
+    h = s(X @ W1 + b1)
+    p = s(h @ W2 + b2)
+    d2 = p - y
+    d1 = d2 @ W2.T * h * (1 - h)
+    W2 -= 0.5 * h.T @ d2;  b2 -= 0.5 * d2.sum(0)
+    W1 -= 0.5 * X.T @ d1;  b1 -= 0.5 * d1.sum(0)
+print(p.round(2).ravel())`,'Viết sigmoid(z) dùng math.',R`assert sigmoid(0)==0.5 and sigmoid(10)>0.99`,R`import math
+def sigmoid(z):
+    return 1 / (1 + math.exp(-z))`);
+add('Xử lý ngôn ngữ','Máy đổi chữ thành số, ví dụ đếm từ (bag of words).','Lọc thư rác, phân tích cảm xúc; bước đầu tới mô hình ngôn ngữ.',
+R`from collections import Counter
+tot = {"hay", "tốt", "thích", "vui"}
+xau = {"tệ", "chán", "ghét", "buồn"}
+def cam_xuc(c):
+    t = Counter(c.lower().split())
+    d = sum(t[w] for w in tot) - sum(t[w] for w in xau)
+    return "tích cực" if d > 0 else "tiêu cực" if d < 0 else "trung tính"
+print(cam_xuc("Bài này hay và vui"))
+print(cam_xuc("Phim chán quá"))`,'Viết tu_nhieu_nhat(s) trả từ xuất hiện nhiều nhất.',R`assert tu_nhieu_nhat("a b b c b a")=="b"`,R`from collections import Counter
+def tu_nhieu_nhat(s):
+    return Counter(s.split()).most_common(1)[0][0]`);
+const CH=['1. Nhập môn','2. Cấu trúc dữ liệu và hàm','3. Trung cấp','4. Nền tảng đại học: thuật toán','5. An ninh mạng (phòng thủ)','6. AI và dữ liệu'];
+const use=n=>PH='Chương '+CH[n-1];
+
+use(1);
+add('Cài đặt và chạy Python trên máy','Tải Python ở python.org, cài VS Code và tiện ích Python. Chạy file bằng lệnh python ten_file.py.','Khi bắt đầu làm dự án thật ngoài trình duyệt.',
+R`import sys
+print(sys.version)
+print("Chạy trên máy: python main.py")`,'Tạo biến v là số phiên bản chính của Python (dùng sys.version_info).',R`assert v==3`,R`import sys
+v = sys.version_info.major`);
+add('Ép kiểu và giá trị đúng sai','int(), float(), str(), bool() đổi kiểu. Số 0, chuỗi rỗng, list rỗng và None được coi là False.','Xử lý dữ liệu nhập vào, kiểm tra “có dữ liệu không”.',
+R`print(int("42") + 1, float("3.5"), str(10) + "!")
+for x in [0, 1, "", "a", [], None]:
+    print(repr(x), bool(x))`,'Cho s = "15" và t = "4", tạo biến tong là tổng dạng số.',R`assert tong==19`,R`s, t = "15", "4"
+tong = int(s) + int(t)`);
+add('Định dạng chuỗi nâng cao','Trong f-string, sau dấu : là cách trình bày: số chữ số thập phân, độ rộng, căn lề.','In bảng, tiền tệ, báo cáo.',
+R`gia = 1234567.891
+print(f"{gia:,.2f}")
+for ten, d in [("An", 8), ("Bình", 9.5)]:
+    print(f"{ten:<8}|{d:>6.1f}")
+print(f"{0.256:.1%}", f"{5:03d}")`,'Tạo chuỗi r từ pi = 3.14159 còn 2 chữ số thập phân.',R`assert r=="3.14"`,R`pi = 3.14159
+r = f"{pi:.2f}"`);
+add('Dự án chương 1: Máy tính','Ghép biến, điều kiện và hàm thành một chương trình hoàn chỉnh.','Ôn tập cuối chương.',
+R`def tinh(a, op, b):
+    if op == "+":
+        return a + b
+    if op == "-":
+        return a - b
+    return "Chưa hỗ trợ"
+
+print(tinh(2, "+", 3))
+print(tinh(2, "*", 3))`,'Hoàn thiện tinh(a, op, b) có + - * /, chia cho 0 trả None.',R`assert tinh(6,"*",7)==42 and tinh(6,"/",3)==2 and tinh(1,"/",0) is None and tinh(5,"-",1)==4 and tinh(1,"+",1)==2`,R`def tinh(a, op, b):
+    if op == "+":
+        return a + b
+    if op == "-":
+        return a - b
+    if op == "*":
+        return a * b
+    if op == "/":
+        return a / b if b != 0 else None`);
+
+use(2);
+add('*args và **kwargs','*args gom nhiều đối số thành tuple; **kwargs gom đối số có tên thành dict. Dùng * và ** để trải ngược ra.','Hàm nhận số lượng tham số không cố định.',
+R`def f(*args, **kwargs):
+    print(args, kwargs)
+
+f(1, 2, ten="An")
+ds = [3, 4]
+print(*ds, sep="+")`,'Viết tong(*so) trả về tổng.',R`assert tong()==0 and tong(1,2,3)==6`,R`def tong(*so):
+    return sum(so)`);
+add('Phạm vi biến và closure','Biến trong hàm là cục bộ. nonlocal/global cho phép sửa biến bên ngoài. Closure là hàm nhớ biến của hàm bao nó.','Tạo bộ đếm, hàm cấu hình sẵn.',
+R`def tao_dem():
+    n = 0
+    def dem():
+        nonlocal n
+        n += 1
+        return n
+    return dem
+
+d = tao_dem()
+print(d(), d(), d())`,'Viết nhan(k) trả về hàm nhân đối số với k.',R`assert nhan(3)(4)==12`,R`def nhan(k):
+    return lambda x: x * k`);
+add('zip, enumerate, any, all','zip ghép nhiều dãy; any đúng nếu có một phần tử đúng; all đúng nếu tất cả đúng.','Duyệt song song và kiểm tra điều kiện gọn.',
+R`ten = ["An", "Bình"]
+diem = [8, 4]
+for i, (t, d) in enumerate(zip(ten, diem), 1):
+    print(i, t, d)
+print(any(d < 5 for d in diem), all(d >= 5 for d in diem))`,'Tạo dict d ghép ["a","b"] với [1,2].',R`assert d=={"a":1,"b":2}`,R`d = dict(zip(["a", "b"], [1, 2]))`);
+add('match - case','So khớp giá trị theo mẫu (Python 3.10 trở lên).','Thay chuỗi if/elif dài: xử lý lệnh, mã trạng thái.',
+R`def mo_ta(ma):
+    match ma:
+        case 200:
+            return "OK"
+        case 401 | 403:
+            return "Không có quyền"
+        case 404:
+            return "Không tìm thấy"
+        case _:
+            return "Khác"
+
+print([mo_ta(x) for x in (200, 403, 500)])`,'Viết thu(n): 1 đến 5 là "học", 6 và 7 là "nghỉ".',R`assert thu(2)=="học" and thu(7)=="nghỉ"`,R`def thu(n):
+    match n:
+        case 6 | 7:
+            return "nghỉ"
+        case _:
+            return "học"`);
+add('Dự án chương 2: Sổ điểm','Dùng dict, list và hàm để quản lý điểm, lưu ra file JSON.','Ôn tập cuối chương.',
+R`import json
+so = {"An": [8, 9], "Bình": [6, 7]}
+for ten, ds in so.items():
+    print(ten, sum(ds) / len(ds))
+with open("diem.json", "w", encoding="utf-8") as f:
+    json.dump(so, f, ensure_ascii=False)`,'Viết gioi_nhat(so) trả tên có điểm trung bình cao nhất.',R`assert gioi_nhat({"a":[5,5],"b":[9,8],"c":[7]})=="b"`,R`def gioi_nhat(so):
+    return max(so, key=lambda t: sum(so[t]) / len(so[t]))`);
+
+use(3);
+add('Phương thức đặc biệt','__str__, __len__, __eq__, __add__ cho đối tượng dùng được với print, len, ==, +.','Khi tự tạo kiểu dữ liệu.',
+R`class Vec:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+    def __add__(self, o):
+        return Vec(self.x + o.x, self.y + o.y)
+    def __str__(self):
+        return f"({self.x}, {self.y})"
+
+print(Vec(1, 2) + Vec(3, 4))`,'Viết class Tui(ds) để len(Tui([1,2,3])) bằng 3.',R`assert len(Tui([1,2,3]))==3`,R`class Tui:
+    def __init__(self, ds):
+        self.ds = ds
+    def __len__(self):
+        return len(self.ds)`);
+add('property, classmethod, staticmethod','property biến hàm thành thuộc tính; classmethod nhận lớp; staticmethod không cần đối tượng.','Kiểm tra dữ liệu khi gán, tạo đối tượng theo nhiều cách.',
+R`class Nguoi:
+    def __init__(self, tuoi):
+        self.tuoi = tuoi
+
+    @property
+    def tuoi(self):
+        return self._tuoi
+
+    @tuoi.setter
+    def tuoi(self, v):
+        if v < 0:
+            raise ValueError("Tuổi không âm")
+        self._tuoi = v
+
+    @classmethod
+    def tu_nam_sinh(cls, nam):
+        return cls(2026 - nam)
+
+print(Nguoi.tu_nam_sinh(2009).tuoi)`,'Viết class Vuong(c) có property dt là diện tích.',R`assert Vuong(5).dt==25`,R`class Vuong:
+    def __init__(self, c):
+        self.c = c
+    @property
+    def dt(self):
+        return self.c ** 2`);
+add('dataclass, Enum và gợi ý kiểu','dataclass tự sinh __init__, __repr__, __eq__. Gợi ý kiểu giúp editor và người đọc hiểu code.','Lớp chủ yếu để chứa dữ liệu.',
+R`from dataclasses import dataclass
+from enum import Enum
+
+class Vai(Enum):
+    HOC_SINH = 1
+    ADMIN = 2
+
+@dataclass
+class User:
+    ten: str
+    vai: Vai = Vai.HOC_SINH
+
+print(User("An"))
+print(User("An") == User("An"))`,'Tạo dataclass Sach(ten: str, gia: int).',R`assert Sach("a",1)==Sach("a",1) and Sach("a",2).gia==2`,R`from dataclasses import dataclass
+
+@dataclass
+class Sach:
+    ten: str
+    gia: int`);
+add('Lớp trừu tượng','ABC buộc lớp con phải viết đủ các hàm đã quy định.','Thiết kế nhiều lớp cùng một “hợp đồng”.',
+R`from abc import ABC, abstractmethod
+
+class Hinh(ABC):
+    @abstractmethod
+    def dt(self): ...
+
+class Tron(Hinh):
+    def __init__(self, r):
+        self.r = r
+    def dt(self):
+        return 3.14 * self.r ** 2
+
+print(Tron(2).dt())`,'Tạo ABC Thu có hàm trừu tượng keu, lớp Ga trả "ò ó o".',R`import inspect
+assert inspect.isabstract(Thu) and Ga().keu()=="ò ó o"`,R`from abc import ABC, abstractmethod
+
+class Thu(ABC):
+    @abstractmethod
+    def keu(self): ...
+
+class Ga(Thu):
+    def keu(self):
+        return "ò ó o"`);
+add('Lỗi tự định nghĩa và context manager','Tạo lớp lỗi riêng từ Exception. Context manager dùng với with để luôn dọn dẹp.','Báo lỗi rõ nghĩa; quản lý file, kết nối.',
+R`from contextlib import contextmanager
+
+class HetTien(Exception):
+    pass
+
+@contextmanager
+def phien(ten):
+    print("Mở", ten)
+    try:
+        yield
+    finally:
+        print("Đóng", ten)
+
+try:
+    with phien("giao dịch"):
+        raise HetTien("Số dư không đủ")
+except HetTien as e:
+    print("Lỗi:", e)`,'Viết lỗi TuoiSai và hàm kt(t) ném lỗi đó khi t < 0.',R`assert issubclass(TuoiSai,Exception) and kt(1) is None
+try:
+    kt(-1); raise SystemError
+except TuoiSai:
+    pass`,R`class TuoiSai(Exception):
+    pass
+
+def kt(t):
+    if t < 0:
+        raise TuoiSai(t)`);
+add('collections, itertools, functools','Bộ công cụ có sẵn: Counter, defaultdict, combinations, permutations, reduce.','Đếm, gom nhóm, sinh tổ hợp.',
+R`from collections import Counter, defaultdict
+from itertools import combinations
+from functools import reduce
+
+print(Counter("mississippi").most_common(2))
+nhom = defaultdict(list)
+for t in ["an", "anh", "binh"]:
+    nhom[t[0]].append(t)
+print(dict(nhom))
+print(list(combinations("ABC", 2)))
+print(reduce(lambda a, b: a * b, [1, 2, 3, 4]))`,'Tạo biến n là số cách chọn 2 trong 5 phần tử.',R`assert n==10`,R`from itertools import combinations
+n = len(list(combinations(range(5), 2)))`);
+add('Ngày giờ','datetime tạo, cộng trừ, định dạng và đọc ngày giờ.','Hạn nộp, tính tuổi, ghi log.',
+R`from datetime import datetime, timedelta
+t = datetime.strptime("29/12/2026 17:00", "%d/%m/%Y %H:%M")
+print(t + timedelta(days=7))
+print(t.strftime("%A, %d-%m-%Y"))`,'Tạo biến n là số ngày từ 1/1/2027 đến 1/2/2027.',R`assert n==31`,R`from datetime import date
+n = (date(2027, 2, 1) - date(2027, 1, 1)).days`);
+add('pathlib, os và CSV','pathlib làm việc với đường dẫn; csv đọc ghi bảng dữ liệu.','Tự động hóa file, xuất cho Excel.',
+R`import csv
+from pathlib import Path
+
+with open("hs.csv", "w", newline="", encoding="utf-8") as f:
+    w = csv.writer(f)
+    w.writerows([["ten", "diem"], ["An", 8], ["Bình", 9]])
+
+with open("hs.csv", encoding="utf-8") as f:
+    for d in csv.DictReader(f):
+        print(d["ten"], d["diem"])
+p = Path("hs.csv")
+print(p.exists(), p.suffix, p.stat().st_size)`,'Tạo biến duoi là phần mở rộng của "anh.png".',R`assert duoi==".png"`,R`from pathlib import Path
+duoi = Path("anh.png").suffix`);
+add('logging và unittest','logging ghi nhật ký theo mức độ; unittest tổ chức kiểm thử tự động.','Dự án thật, làm việc nhóm.',
+R`import logging, sys, unittest
+logging.basicConfig(stream=sys.stdout, level=logging.INFO, format="%(levelname)s %(message)s", force=True)
+logging.info("Bắt đầu")
+logging.warning("Coi chừng")
+
+class Test(unittest.TestCase):
+    def test_cong(self):
+        self.assertEqual(1 + 1, 2)
+
+bo = unittest.defaultTestLoader.loadTestsFromTestCase(Test)
+unittest.TextTestRunner(stream=sys.stdout).run(bo)`,'Viết la_chan(n) để qua các kiểm thử.',R`assert la_chan(0) and la_chan(4) and not la_chan(3)`,R`def la_chan(n):
+    return n % 2 == 0`);
+add('pip, venv và gọi API','venv tạo môi trường riêng cho mỗi dự án; pip cài thư viện; requests gọi API (chạy trên máy thật). API thường trả JSON.','Làm dự án web, bot, lấy dữ liệu.',
+R`# Trên máy:  python -m venv .venv
+#            pip install requests
+import json
+tra_ve = '{"thanh_pho": "Hue", "nhiet_do": 27}'   # giả lập kết quả API
+d = json.loads(tra_ve)
+print(d["thanh_pho"], d["nhiet_do"])`,'Lấy trường ten từ chuỗi JSON {"ten":"An"} vào biến t.',R`assert t=="An"`,R`import json
+t = json.loads('{"ten":"An"}')["ten"]`);
+add('Dự án chương 3: Ngân hàng mini','Kết hợp lớp, ngoại lệ và kiểm thử.','Ôn tập cuối chương.',
+R`class TaiKhoan:
+    def __init__(self):
+        self.so_du = 0
+        self.lich_su = []
+
+    def nap(self, t):
+        self.so_du += t
+        self.lich_su.append(("nap", t))
+
+tk = TaiKhoan()
+tk.nap(100)
+print(tk.so_du, tk.lich_su)`,'Viết TaiKhoan có nap(t), rut(t); rút quá số dư ném ValueError; so_du là số dư.',R`a=TaiKhoan(); a.nap(10); a.rut(3); assert a.so_du==7
+try:
+    a.rut(100); raise SystemError
+except ValueError:
+    pass`,R`class TaiKhoan:
+    def __init__(self):
+        self.so_du = 0
+    def nap(self, t):
+        self.so_du += t
+    def rut(self, t):
+        if t > self.so_du:
+            raise ValueError("Không đủ tiền")
+        self.so_du -= t`);
+
+use(4);
+add('Hàng đợi ưu tiên (heap)','heapq luôn lấy ra phần tử nhỏ nhất với O(log n).','Lập lịch, tìm k phần tử lớn nhất, Dijkstra.',
+R`import heapq
+h = []
+for x in [5, 1, 8, 2]:
+    heapq.heappush(h, x)
+print(heapq.heappop(h), heapq.heappop(h))
+print(heapq.nlargest(2, [5, 1, 8, 2]))`,'Viết nho_k(ds, k) trả k số nhỏ nhất theo thứ tự.',R`assert nho_k([5,1,4,2],2)==[1,2]`,R`import heapq
+def nho_k(ds, k):
+    return heapq.nsmallest(k, ds)`);
+add('Đường đi ngắn nhất (Dijkstra)','Tìm đường rẻ nhất trên đồ thị có trọng số không âm.','Bản đồ, định tuyến mạng.',
+R`import heapq
+g = {"A": {"B": 4, "C": 1}, "C": {"B": 2}, "B": {"D": 5}, "D": {}}
+
+def dijkstra(s):
+    d = {s: 0}
+    q = [(0, s)]
+    while q:
+        k, u = heapq.heappop(q)
+        if k > d[u]:
+            continue
+        for v, w in g[u].items():
+            if k + w < d.get(v, float("inf")):
+                d[v] = k + w
+                heapq.heappush(q, (d[v], v))
+    return d
+
+print(dijkstra("A"))`,'Tạo biến kc là khoảng cách ngắn nhất A tới D trong ví dụ.',R`assert kc==8`,R`kc = 8`);
+add('Quay lui','Thử từng lựa chọn, sai thì quay lại chọn cái khác.','Sinh hoán vị, giải sudoku, xếp hậu.',
+R`def hoan_vi(s):
+    if len(s) <= 1:
+        return [s]
+    return [c + p for i, c in enumerate(s) for p in hoan_vi(s[:i] + s[i+1:])]
+
+print(hoan_vi("abc"))`,'Viết nhi_phan(n) trả list mọi chuỗi 0/1 dài n theo thứ tự.',R`assert nhi_phan(2)==["00","01","10","11"]`,R`def nhi_phan(n):
+    if n == 0:
+        return [""]
+    return [c + s for c in "01" for s in nhi_phan(n - 1)]`);
+add('Tham lam','Mỗi bước chọn phương án tốt nhất hiện tại. Nhanh nhưng không phải bài nào cũng đúng.','Xếp lịch, đổi tiền với mệnh giá chuẩn.',
+R`def doi_tien(n, menh=(500, 200, 100, 50, 20, 10)):
+    kq = {}
+    for m in menh:
+        kq[m], n = divmod(n, m)
+    return {m: k for m, k in kq.items() if k}
+
+print(doi_tien(880))`,'Viết so_to(n) trả số tờ ít nhất với mệnh giá 50, 20, 10 (n = 80, 70, 110).',R`assert so_to(80)==3 and so_to(70)==2 and so_to(110)==3`,R`def so_to(n):
+    dem = 0
+    for m in (50, 20, 10):
+        dem += n // m
+        n %= m
+    return dem`);
+add('Bảng băm','Hàm băm đổi khóa thành vị trí trong mảng, nhờ đó tra cứu trung bình O(1). dict và set dựa trên ý tưởng này.','Hiểu vì sao dict nhanh.',
+R`bang = [[] for _ in range(8)]
+
+def dat(k, v):
+    ngan = bang[hash(k) % 8]
+    ngan.append((k, v))
+
+def lay(k):
+    for a, v in bang[hash(k) % 8]:
+        if a == k:
+            return v
+
+dat("An", 9)
+print(lay("An"))`,'Viết trung(ds) trả True nếu có phần tử lặp.',R`assert trung([1,2,1]) and not trung([1,2])`,R`def trung(ds):
+    return len(set(ds)) < len(ds)`);
+
+use(5);
+add('Số ngẫu nhiên an toàn và token','Module secrets sinh số khó đoán; random chỉ dùng cho mô phỏng, game.','Tạo mật khẩu, mã đặt lại, khóa phiên.',
+R`import secrets
+print(secrets.token_hex(16))
+print(secrets.token_urlsafe(16))
+print(f"Mã OTP: {secrets.randbelow(10**6):06d}")`,'Tạo biến t là token hex 32 ký tự.',R`assert len(t)==32 and int(t,16)>=0`,R`import secrets
+t = secrets.token_hex(16)`);
+add('HMAC: chống sửa dữ liệu','HMAC gắn chữ ký bằng khóa bí mật. Ai không có khóa thì không tạo được chữ ký đúng.','Xác thực API, webhook.',
+R`import hmac, hashlib
+khoa = b"bi-mat-chi-de-hoc"
+
+def ky(m):
+    return hmac.new(khoa, m.encode(), hashlib.sha256).hexdigest()
+
+s = ky("chuyen 100")
+print(hmac.compare_digest(s, ky("chuyen 100")))
+print(hmac.compare_digest(s, ky("chuyen 900")))`,'Viết dung(khoa, m, s) kiểm tra chữ ký HMAC-SHA256 dạng hex.',R`import hmac,hashlib
+assert dung(b"k","a",hmac.new(b"k",b"a",hashlib.sha256).hexdigest()) and not dung(b"k","a","00")`,R`import hmac, hashlib
+def dung(khoa, m, s):
+    dung_la = hmac.new(khoa, m.encode(), hashlib.sha256).hexdigest()
+    return hmac.compare_digest(dung_la, s)`);
+add('Kiểm tra đầu vào và chống XSS','Chỉ nhận đúng định dạng cho phép, và escape văn bản trước khi đưa vào HTML.','Mọi web nhận dữ liệu từ người dùng.',
+R`import re, html
+
+def ten_hop_le(s):
+    return re.fullmatch(r"[A-Za-z0-9_]{3,16}", s) is not None
+
+print(ten_hop_le("an_123"), ten_hop_le("<b>"))
+print(html.escape("<b onclick=hack()>xin chào</b>"))`,'Viết sach(s) trả chuỗi đã escape HTML.',R`assert sach("<a>")=="&lt;a&gt;"`,R`import html
+def sach(s):
+    return html.escape(s)`);
+add('Kiểm tra file bị thay đổi','So mã băm hiện tại với mã đã lưu để phát hiện file bị sửa.','Giám sát toàn vẹn hệ thống của bạn.',
+R`import hashlib
+
+def bam(p):
+    with open(p, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+open("cauhinh.txt", "w").write("port=80")
+goc = bam("cauhinh.txt")
+open("cauhinh.txt", "a").write("\nthem=1")
+print("Bị sửa!" if bam("cauhinh.txt") != goc else "Nguyên vẹn")`,'Viết khac(a, b): True nếu hai chuỗi bytes có SHA-256 khác nhau.',R`assert khac(b"a",b"b") and not khac(b"a",b"a")`,R`import hashlib
+def khac(a, b):
+    return hashlib.sha256(a).digest() != hashlib.sha256(b).digest()`);
+add('Giới hạn đăng nhập sai','Khóa tạm tài khoản sau nhiều lần sai để chống dò mật khẩu.','Trang đăng nhập của bạn.',
+R`sai = {}
+
+def dang_nhap(user, dung):
+    if sai.get(user, 0) >= 3:
+        return "Tạm khóa"
+    if dung:
+        sai[user] = 0
+        return "OK"
+    sai[user] = sai.get(user, 0) + 1
+    return "Sai"
+
+for d in [False, False, False, True]:
+    print(dang_nhap("an", d))`,'Viết bi_khoa(ds): True nếu list kết quả có 3 lần False liên tiếp.',R`assert bi_khoa([True,False,False,False]) and not bi_khoa([False,False,True,False])`,R`def bi_khoa(ds):
+    n = 0
+    for ok in ds:
+        n = 0 if ok else n + 1
+        if n >= 3:
+            return True
+    return False`);
+
+use(6);
+add('pandas: bảng dữ liệu','DataFrame là bảng có hàng cột: lọc, gom nhóm, tính toán. Lần đầu chạy cần tải thư viện.','Phân tích và làm sạch dữ liệu.',
+R`import pandas as pd
+df = pd.DataFrame({"lop": ["A", "A", "B"], "diem": [8, 6, 9]})
+print(df[df["diem"] > 7])
+print(df.groupby("lop")["diem"].mean())`,'Tạo DataFrame cột x = [1,2,3] và biến s là tổng.',R`assert int(s)==6`,R`import pandas as pd
+s = pd.DataFrame({"x": [1, 2, 3]})["x"].sum()`);
+add('scikit-learn: mô hình đầu tiên','Thư viện có sẵn nhiều thuật toán: fit để học, predict để đoán.','Bài toán phân loại, dự đoán trên dữ liệu bảng.',
+R`from sklearn.tree import DecisionTreeClassifier
+X = [[1, 2], [2, 3], [8, 7], [9, 9]]   # giờ học, giờ ngủ
+y = ["trượt", "trượt", "đỗ", "đỗ"]
+m = DecisionTreeClassifier(random_state=0).fit(X, y)
+print(m.predict([[7, 8], [1, 1]]))`,'Dùng LinearRegression học y = 2x và đoán tại x = 10, lưu vào p (số).',R`assert abs(p-20)<1e-6`,R`from sklearn.linear_model import LinearRegression
+m = LinearRegression().fit([[1], [2], [3]], [2, 4, 6])
+p = m.predict([[10]])[0]`);
+add('Chia tập học/kiểm tra và đánh giá','Phải đánh giá trên dữ liệu mô hình chưa thấy, nếu không sẽ tưởng là giỏi trong khi chỉ học vẹt.','Mọi dự án học máy.',
+R`import random
+random.seed(0)
+data = list(range(10))
+random.shuffle(data)
+hoc, thu = data[:8], data[8:]
+print(hoc, thu)
+
+that = [1, 0, 1, 1]
+doan = [1, 0, 0, 1]
+print("Độ chính xác:", sum(a == b for a, b in zip(that, doan)) / len(that))`,'Viết chinh_xac(that, doan).',R`assert chinh_xac([1,1],[1,0])==0.5`,R`def chinh_xac(that, doan):
+    return sum(a == b for a, b in zip(that, doan)) / len(that)`);
+add('Dự án chương 6: Lọc thư rác','Đếm từ trong thư rác và thư thường rồi chấm điểm thư mới.','Ôn tập cuối chương.',
+R`from collections import Counter
+rac = Counter("trung thuong nhan qua mien phi qua".split())
+thuong = Counter("hen hoc nhom bai tap ve nha".split())
+
+def la_rac(thu):
+    tu = thu.split()
+    return sum(rac[t] for t in tu) > sum(thuong[t] for t in tu)
+
+print(la_rac("nhan qua mien phi"), la_rac("hoc bai tap"))`,'Viết diem(thu, tu_xau) đếm số từ trong thu nằm trong tập tu_xau.',R`assert diem("a b a c",{"a"})==2`,R`def diem(thu, tu_xau):
+    return sum(t in tu_xau for t in thu.split())`);
+
+L.forEach((l,i)=>{l.id=i;if(!l.ph.startsWith('Chương'))l.ph='Chương '+l.ph});
+L.sort((a,b)=>a.ph.localeCompare(b.ph)||a.id-b.id);
+</script>
+
+<script id="py">
+const PYCODE=R`
+import ast, builtins, sys, json, random
+
+class _Need(BaseException):
+    pass
+
+def _lint(src):
+    try:
+        tree = ast.parse(src, "<bai>")
+        compile(src, "<bai>", "exec")
+    except SyntaxError as e:
+        col = e.offset or 1
+        return json.dumps([{"line": e.lineno or 1, "col": col, "type": type(e).__name__, "msg": e.msg, "sev": "err"}])
+    except (ValueError, RecursionError) as e:
+        return json.dumps([{"line": 1, "col": 1, "type": type(e).__name__, "msg": str(e), "sev": "err"}])
+    names = set(dir(builtins)) | {"__name__", "__file__", "__doc__", "__class__"}
+    star = False
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Name) and not isinstance(n.ctx, ast.Load):
+            names.add(n.id)
+        elif isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            names.add(n.name)
+        elif isinstance(n, ast.arg):
+            names.add(n.arg)
+        elif isinstance(n, ast.alias):
+            star = star or n.name == "*"
+            names.add((n.asname or n.name).split(".")[0])
+        elif isinstance(n, ast.ExceptHandler) and n.name:
+            names.add(n.name)
+        elif isinstance(n, (ast.Global, ast.Nonlocal)):
+            names.update(n.names)
+        elif type(n).__name__ in ("MatchAs", "MatchStar") and n.name:
+            names.add(n.name)
+        elif type(n).__name__ == "MatchMapping" and n.rest:
+            names.add(n.rest)
+    out = []
+    if not star:
+        lines = src.split("\n")
+        for n in ast.walk(tree):
+            if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load) and n.id not in names:
+                col = len(lines[n.lineno-1].encode()[:n.col_offset].decode(errors="ignore")) + 1
+                out.append({"line": n.lineno, "col": col, "len": len(n.id), "type": "NameError", "msg": "name '%s' is not defined" % n.id, "sev": "err"})
+    return json.dumps(out)
+
+def _run(src, inputs, seed, check):
+    q = list(json.loads(inputs))
+    def inp(prompt=""):
+        if q:
+            v = q.pop(0)
+            print(str(prompt) + v)
+            return v
+        raise _Need(str(prompt))
+    import io
+    buf = []
+    real = sys.stdout
+    class Tee:
+        def write(self, s):
+            if sum(map(len, buf)) < 100000:
+                buf.append(s)
+                real.write(s)
+            return len(s)
+        def flush(self):
+            real.flush()
+    g = {"__name__": "__main__", "input": inp}
+    random.seed(seed)
+    sys.stdout = Tee()
+    res = {"ok": True}
+    try:
+        exec(compile(src, "<bai>", "exec"), g)
+        if check:
+            g["_out"] = "".join(buf)
+            try:
+                exec(compile(check, "<cham>", "exec"), g)
+                res["passed"] = True
+            except Exception as e:
+                res["passed"] = False
+                res["why"] = type(e).__name__ + (": " + str(e) if str(e) else "")
+    except _Need as e:
+        res = {"ok": False, "need": str(e)}
+    except SystemExit:
+        pass
+    except BaseException as e:
+        line = getattr(e, "lineno", None) if isinstance(e, SyntaxError) else None
+        t = e.__traceback__
+        while t:
+            if t.tb_frame.f_code.co_filename == "<bai>":
+                line = t.tb_lineno
+            t = t.tb_next
+        res = {"ok": False, "type": type(e).__name__, "msg": str(e), "line": line or 1}
+    finally:
+        sys.stdout.flush()
+        sys.stdout = real
+    return json.dumps(res)
+`;
+</script>
+
+<script id="langs">
+const LG={
+c:{name:'C',mono:'c',file:'main.c',run:'https://www.programiz.com/c-programming/online-compiler/',use:'Hệ điều hành, thiết bị nhúng, hiểu bộ nhớ. Rất có ích cho an ninh mạng.',local:'gcc main.c -o main && ./main',L:[]},
+cpp:{name:'C++',mono:'cpp',file:'main.cpp',run:'https://www.programiz.com/cpp-programming/online-compiler/',use:'Game, phần mềm cần tốc độ, thi lập trình thuật toán, lõi của thư viện AI.',local:'g++ -std=c++17 main.cpp -o main && ./main',L:[]},
+cs:{name:'C#',mono:'csharp',file:'Program.cs',run:'https://www.programiz.com/csharp-programming/online-compiler/',use:'Ứng dụng Windows, game Unity, web với ASP.NET.',local:'dotnet new console, sửa Program.cs, rồi dotnet run',L:[]},
+java:{name:'Java',mono:'java',file:'Main.java',run:'https://www.programiz.com/java-programming/online-compiler/',use:'Hệ thống doanh nghiệp, Android, môn lập trình hướng đối tượng ở đại học.',local:'javac Main.java && java Main',L:[]},
+rust:{name:'Rust',mono:'rust',file:'main.rs',run:'https://play.rust-lang.org/',use:'Phần mềm hệ thống nhanh và an toàn bộ nhớ, công cụ bảo mật.',local:'rustc --edition 2021 main.rs && ./main',L:[]}};
+const T=(k,t,what,when,code,task,sol)=>LG[k].L.push({t,what,when,code,task,sol,check:''});
+const C=b=>'#include <stdio.h>\n\n'+b, P=b=>'#include <iostream>\nusing namespace std;\n\n'+b;
+const cm=b=>C('int main(void) {\n'+b+'\n    return 0;\n}'), pm=b=>P('int main() {\n'+b+'\n    return 0;\n}');
+const J=(b,o='')=>o+'public class Main {\n'+b+'\n}', jm=b=>J('    public static void main(String[] args) {\n'+b+'\n    }');
+const rm=b=>'fn main() {\n'+b+'\n}', S=String.raw;
+
+T('c','Chương trình đầu tiên','#include nạp thư viện; main là nơi chương trình bắt đầu; printf in ra. Mỗi câu lệnh kết thúc bằng ;','Mọi chương trình C.',cm(S`    printf("Xin chao!\n");`),'In ra: Hello C',cm(S`    printf("Hello C\n");`));
+T('c','Biến và nhập xuất','Phải khai báo kiểu: int, float, double, char. %d in số nguyên, %.2f in số thực.','Lưu và tính toán dữ liệu.',cm(S`    int tuoi = 17;
+    double diem = 8.5;
+    char loai = 'A';
+    printf("%d %.2f %c\n", tuoi, diem, loai);`),'Tính và in tổng của 5 và 7.',cm(S`    int a = 5, b = 7;
+    printf("%d\n", a + b);`));
+T('c','Điều kiện và vòng lặp','if / else chọn nhánh; for, while lặp. Điều kiện nằm trong ( ), khối lệnh trong { }.','Rẽ nhánh, lặp công việc.',cm(S`    for (int i = 1; i <= 5; i++) {
+        if (i % 2 == 0)
+            printf("%d chan\n", i);
+        else
+            printf("%d le\n", i);
+    }`),'In tổng 1..100.',cm(S`    int s = 0;
+    for (int i = 1; i <= 100; i++) s += i;
+    printf("%d\n", s);`));
+T('c','Hàm','Khai báo kiểu trả về, tên, tham số. Hàm phải được khai báo trước khi gọi.','Chia chương trình thành phần nhỏ.',C(S`int binh_phuong(int x) {
+    return x * x;
+}
+
+int main(void) {
+    printf("%d\n", binh_phuong(6));
+    return 0;
+}`),'Viết hàm max2(a, b).',C(S`int max2(int a, int b) {
+    return a > b ? a : b;
+}
+
+int main(void) {
+    printf("%d\n", max2(3, 9));
+    return 0;
+}`));
+T('c','Mảng và chuỗi','Mảng có độ dài cố định, chỉ số từ 0. Chuỗi là mảng char kết thúc bằng ký tự 0. C không tự kiểm tra vượt mảng.','Lưu nhiều phần tử. Vượt mảng gây lỗi bảo mật tràn bộ đệm.',C(S`#include <string.h>
+
+int main(void) {
+    int a[] = {4, 8, 15};
+    for (int i = 0; i < 3; i++) printf("%d ", a[i]);
+    char ten[20];
+    snprintf(ten, sizeof ten, "%s", "PyLab");
+    printf("\n%s %zu\n", ten, strlen(ten));
+    return 0;
+}`),'Tìm số lớn nhất trong {3, 9, 2}.',cm(S`    int a[] = {3, 9, 2}, m = a[0];
+    for (int i = 1; i < 3; i++)
+        if (a[i] > m) m = a[i];
+    printf("%d\n", m);`));
+T('c','Con trỏ và bộ nhớ','Con trỏ lưu địa chỉ. & lấy địa chỉ, * truy cập giá trị. malloc xin bộ nhớ, free trả lại.','Cốt lõi của C, cần hiểu để học bảo mật hệ thống.',C(S`#include <stdlib.h>
+
+int main(void) {
+    int x = 10;
+    int *p = &x;
+    *p = 20;
+    printf("%d\n", x);
+    int *a = malloc(3 * sizeof *a);
+    if (a == NULL) return 1;
+    a[0] = 7;
+    printf("%d\n", a[0]);
+    free(a);
+    return 0;
+}`),'Viết hàm doi(int *a, int *b) đổi chỗ hai số.',C(S`void doi(int *a, int *b) {
+    int t = *a;
+    *a = *b;
+    *b = t;
+}
+
+int main(void) {
+    int x = 1, y = 2;
+    doi(&x, &y);
+    printf("%d %d\n", x, y);
+    return 0;
+}`));
+T('c','Struct','struct gom nhiều trường thành một kiểu mới.','Mô tả đối tượng như học sinh, gói tin.',C(S`struct HocSinh {
+    char ten[20];
+    double diem;
+};
+
+int main(void) {
+    struct HocSinh a = {"Lan", 9.0};
+    printf("%s %.1f\n", a.ten, a.diem);
+    return 0;
+}`),'Tạo struct Diem {x, y} và in x + y.',C(S`struct Diem { int x, y; };
+
+int main(void) {
+    struct Diem d = {3, 4};
+    printf("%d\n", d.x + d.y);
+    return 0;
+}`));
+
+T('cpp','Chương trình đầu tiên','cout in ra, cin đọc vào. C++ là C mở rộng thêm lớp và thư viện chuẩn.','Mọi chương trình C++.',pm(S`    cout << "Xin chao!" << endl;`),'In ra: Hello C++',pm(S`    cout << "Hello C++" << endl;`));
+T('cpp','Biến và string','auto tự suy ra kiểu; string là chuỗi tiện hơn mảng char.','Xử lý số và văn bản.',P(S`#include <string>
+
+int main() {
+    int tuoi = 17;
+    auto diem = 8.5;
+    string ten = "An";
+    cout << ten << " " << tuoi << " " << diem << " " << ten.size() << endl;
+    return 0;
+}`),'Ghép "Xin " và "chao" rồi in.',P(S`#include <string>
+
+int main() {
+    string a = "Xin ", b = "chao";
+    cout << a + b << endl;
+    return 0;
+}`));
+T('cpp','Điều kiện và vòng lặp','Giống C. Thêm kiểu for duyệt từng phần tử.','Rẽ nhánh và lặp.',pm(S`    for (int x : {3, 8, 5}) {
+        if (x > 4) cout << x << " lon" << endl;
+    }`),'In các số chẵn từ 2 đến 10.',pm(S`    for (int i = 2; i <= 10; i += 2) cout << i << " ";`));
+T('cpp','Hàm và tham chiếu','Tham số có & là tham chiếu: sửa được biến gốc, không phải sao chép.','Trả nhiều kết quả, truyền dữ liệu lớn.',P(S`void tang(int &x) {
+    x++;
+}
+
+int main() {
+    int n = 5;
+    tang(n);
+    cout << n << endl;
+    return 0;
+}`),'Viết hàm gap_doi(int &x).',P(S`void gap_doi(int &x) { x *= 2; }
+
+int main() {
+    int n = 4;
+    gap_doi(n);
+    cout << n << endl;
+    return 0;
+}`));
+T('cpp','STL: vector và map','vector là mảng co giãn; map lưu khóa - giá trị; sort sắp xếp.','Thi thuật toán, ứng dụng thực tế.',P(S`#include <vector>
+#include <map>
+#include <string>
+#include <algorithm>
+
+int main() {
+    vector<int> v = {5, 2, 9};
+    v.push_back(1);
+    sort(v.begin(), v.end());
+    for (int x : v) cout << x << " ";
+    map<string, int> diem;
+    diem["An"] = 9;
+    cout << endl << diem["An"] << endl;
+    return 0;
+}`),'Tính tổng một vector {1,2,3}.',P(S`#include <vector>
+
+int main() {
+    vector<int> v = {1, 2, 3};
+    int s = 0;
+    for (int x : v) s += x;
+    cout << s << endl;
+    return 0;
+}`));
+T('cpp','Lớp (class)','class gom dữ liệu private và hàm public; hàm tạo trùng tên lớp.','Lập trình hướng đối tượng.',P(S`class TaiKhoan {
+    int so_du = 0;
+public:
+    void nap(int t) { if (t > 0) so_du += t; }
+    int xem() const { return so_du; }
+};
+
+int main() {
+    TaiKhoan tk;
+    tk.nap(500);
+    cout << tk.xem() << endl;
+    return 0;
+}`),'Viết class HCN có hàm dien_tich().',P(S`class HCN {
+    int d, r;
+public:
+    HCN(int d, int r) : d(d), r(r) {}
+    int dien_tich() const { return d * r; }
+};
+
+int main() {
+    cout << HCN(3, 4).dien_tich() << endl;
+    return 0;
+}`));
+T('cpp','Smart pointer','unique_ptr tự giải phóng bộ nhớ, tránh rò rỉ so với new/delete.','C++ hiện đại khi cần cấp phát động.',P(S`#include <memory>
+
+int main() {
+    auto p = make_unique<int>(42);
+    cout << *p << endl;
+    return 0;
+}`),'Tạo unique_ptr giữ số 7 rồi tăng lên 8.',P(S`#include <memory>
+
+int main() {
+    auto p = make_unique<int>(7);
+    (*p)++;
+    cout << *p << endl;
+    return 0;
+}`));
+
+const cs=b=>'using System;\n\n'+b;
+T('cs','Chương trình đầu tiên','Console.WriteLine in một dòng. Bản .NET mới cho viết lệnh trực tiếp, không cần lớp Main.','Mọi chương trình console.',cs('Console.WriteLine("Xin chao!");'),'In ra: Hello C#',cs('Console.WriteLine("Hello C#");'));
+T('cs','Biến và chuỗi','int, double, string, bool; var tự suy kiểu. $"..." chèn biến vào chuỗi.','Lưu và hiển thị dữ liệu.',cs(S`int tuoi = 17;
+var ten = "An";
+Console.WriteLine($"{ten} {tuoi} tuoi");`),'In tổng 5 + 7.',cs('Console.WriteLine(5 + 7);'));
+T('cs','Điều kiện và vòng lặp','if, for, foreach, while.','Rẽ nhánh và lặp.',cs(S`foreach (var x in new[] { 3, 8, 5 })
+{
+    if (x > 4) Console.WriteLine(x);
+}`),'In tổng 1..100.',cs(S`int s = 0;
+for (int i = 1; i <= 100; i++) s += i;
+Console.WriteLine(s);`));
+T('cs','Phương thức','Hàm khai báo kiểu trả về; => dùng cho hàm một dòng.','Tái sử dụng code.',cs(S`int BinhPhuong(int x) => x * x;
+
+Console.WriteLine(BinhPhuong(6));`),'Viết Max2(a, b).',cs(S`int Max2(int a, int b) => a > b ? a : b;
+
+Console.WriteLine(Max2(3, 9));`));
+T('cs','List và Dictionary','List<T> co giãn, Dictionary tra theo khóa.','Quản lý tập dữ liệu.',cs(S`using System.Collections.Generic;
+
+var ds = new List<int> { 5, 2 };
+ds.Add(9);
+var diem = new Dictionary<string, int> { ["An"] = 9 };
+Console.WriteLine($"{ds.Count} {diem["An"]}");`),'Tạo List 3 số và in số phần tử.',cs(S`using System.Collections.Generic;
+
+var ds = new List<int> { 1, 2, 3 };
+Console.WriteLine(ds.Count);`));
+T('cs','Lớp và thuộc tính','class có thuộc tính { get; set; } và phương thức. Khai báo lớp đặt sau các lệnh.','Lập trình hướng đối tượng, Unity.',cs(S`var hs = new HocSinh { Ten = "Lan" };
+hs.Chao();
+
+class HocSinh
+{
+    public string Ten { get; set; } = "";
+    public void Chao() => Console.WriteLine("Chao " + Ten);
+}`),'Viết class HCN có DienTich().',cs(S`Console.WriteLine(new HCN(3, 4).DienTich());
+
+class HCN
+{
+    int d, r;
+    public HCN(int d, int r) { this.d = d; this.r = r; }
+    public int DienTich() => d * r;
+}`));
+T('cs','LINQ và ngoại lệ','LINQ lọc, biến đổi dữ liệu ngắn gọn; try/catch bắt lỗi.','Xử lý danh sách, đầu vào không chắc chắn.',cs(S`using System.Linq;
+
+var chan = new[] { 1, 2, 3, 4 }.Where(x => x % 2 == 0);
+Console.WriteLine(string.Join(",", chan));
+try { int.Parse("abc"); }
+catch (FormatException) { Console.WriteLine("Khong phai so"); }`),'Dùng LINQ tính tổng {1,2,3}.',cs(S`using System.Linq;
+
+Console.WriteLine(new[] { 1, 2, 3 }.Sum());`));
+
+T('java','Chương trình đầu tiên','Code nằm trong lớp; main là điểm bắt đầu. Tên lớp public phải trùng tên file (Main.java).','Mọi chương trình Java.',jm('        System.out.println("Xin chao!");'),'In ra: Hello Java',jm('        System.out.println("Hello Java");'));
+T('java','Biến và chuỗi','int, double, boolean, String. So sánh chuỗi bằng equals, không dùng ==.','Lưu dữ liệu.',jm(S`        int tuoi = 17;
+        String ten = "An";
+        System.out.println(ten + " " + tuoi);
+        System.out.println(ten.equals("An"));`),'In tổng 5 + 7.',jm('        System.out.println(5 + 7);'));
+T('java','Điều kiện và vòng lặp','if, for, while giống C.','Rẽ nhánh và lặp.',jm(S`        for (int x : new int[] {3, 8, 5}) {
+            if (x > 4) System.out.println(x);
+        }`),'In tổng 1..100.',jm(S`        int s = 0;
+        for (int i = 1; i <= 100; i++) s += i;
+        System.out.println(s);`));
+T('java','Phương thức','static gọi được từ main mà không cần tạo đối tượng.','Chia nhỏ chương trình.',J(S`    static int binhPhuong(int x) {
+        return x * x;
+    }
+
+    public static void main(String[] args) {
+        System.out.println(binhPhuong(6));
+    }`),'Viết max2(a, b).',J(S`    static int max2(int a, int b) {
+        return Math.max(a, b);
+    }
+
+    public static void main(String[] args) {
+        System.out.println(max2(3, 9));
+    }`));
+T('java','ArrayList và HashMap','Danh sách co giãn và bảng tra khóa.','Quản lý tập dữ liệu.',J(S`    public static void main(String[] args) {
+        List<Integer> ds = new ArrayList<>();
+        ds.add(5);
+        ds.add(2);
+        Map<String, Integer> diem = new HashMap<>();
+        diem.put("An", 9);
+        System.out.println(ds + " " + diem.get("An"));
+    }`,'import java.util.*;\n\n'),'Tạo ArrayList 3 số và in size().',J(S`    public static void main(String[] args) {
+        List<Integer> ds = new ArrayList<>(List.of(1, 2, 3));
+        System.out.println(ds.size());
+    }`,'import java.util.*;\n\n'));
+T('java','Lớp và kế thừa','extends kế thừa; @Override viết đè.','Trọng tâm môn hướng đối tượng.',J(S`    public static void main(String[] args) {
+        ConVat v = new Cho();
+        System.out.println(v.keu());
+    }`,'class ConVat {\n    String keu() { return "..."; }\n}\n\nclass Cho extends ConVat {\n    @Override\n    String keu() { return "Gau"; }\n}\n\n'),'Thêm lớp Meo kêu "Meo".',J(S`    public static void main(String[] args) {
+        System.out.println(new Meo().keu());
+    }`,'class ConVat {\n    String keu() { return "..."; }\n}\n\nclass Meo extends ConVat {\n    @Override\n    String keu() { return "Meo"; }\n}\n\n'));
+T('java','Ngoại lệ','try / catch / finally xử lý lỗi lúc chạy.','Đọc file, dữ liệu người dùng.',jm(S`        try {
+            Integer.parseInt("abc");
+        } catch (NumberFormatException e) {
+            System.out.println("Khong phai so");
+        }`),'Bắt lỗi chia số nguyên cho 0.',jm(S`        try {
+            System.out.println(1 / 0);
+        } catch (ArithmeticException e) {
+            System.out.println("Khong chia cho 0");
+        }`));
+
+T('rust','Chương trình đầu tiên','fn main là điểm bắt đầu; println! là macro in ra.','Mọi chương trình Rust.',rm('    println!("Xin chao!");'),'In ra: Hello Rust',rm('    println!("Hello Rust");'));
+T('rust','Biến và mut','Biến mặc định không đổi được; thêm mut để sửa.','Tránh sửa nhầm dữ liệu.',rm(S`    let ten = "An";
+    let mut dem = 0;
+    dem += 1;
+    println!("{} {}", ten, dem);`),'Tạo biến mut bằng 5, cộng 7, in ra.',rm(S`    let mut x = 5;
+    x += 7;
+    println!("{}", x);`));
+T('rust','Điều kiện và vòng lặp','if không cần ( ); for duyệt khoảng 1..=5.','Rẽ nhánh và lặp.',rm(S`    for i in 1..=5 {
+        if i % 2 == 0 {
+            println!("{i} chan");
+        }
+    }`),'In tổng 1..=100.',rm(S`    let s: i32 = (1..=100).sum();
+    println!("{s}");`));
+T('rust','Hàm','Phải ghi kiểu tham số. Biểu thức cuối không có ; là giá trị trả về.','Chia nhỏ chương trình.','fn binh_phuong(x: i32) -> i32 {\n    x * x\n}\n\n'+rm('    println!("{}", binh_phuong(6));'),'Viết max2(a, b).','fn max2(a: i32, b: i32) -> i32 {\n    if a > b { a } else { b }\n}\n\n'+rm('    println!("{}", max2(3, 9));'));
+T('rust','Ownership và borrowing','Mỗi giá trị có một chủ. & cho mượn mà không chuyển quyền sở hữu. Nhờ vậy an toàn bộ nhớ mà không cần bộ gom rác.','Điểm đặc trưng nhất của Rust.','fn do_dai(s: &String) -> usize {\n    s.len()\n}\n\n'+rm(S`    let a = String::from("PyLab");
+    println!("{} {}", a, do_dai(&a));`),'Viết hàm them(s: &mut String) thêm dấu !','fn them(s: &mut String) {\n    s.push(\'!\');\n}\n\n'+rm(S`    let mut a = String::from("Hi");
+    them(&mut a);
+    println!("{a}");`));
+T('rust','Vec, struct và enum','Vec là mảng co giãn; struct gom dữ liệu; enum liệt kê các trường hợp, xử lý bằng match.','Mô hình hóa dữ liệu.','enum Mau {\n    Do,\n    Xanh,\n}\n\nstruct Xe {\n    mau: Mau,\n}\n\n'+rm(S`    let ds = vec![Xe { mau: Mau::Do }, Xe { mau: Mau::Xanh }];
+    for x in &ds {
+        match x.mau {
+            Mau::Do => println!("do"),
+            Mau::Xanh => println!("xanh"),
+        }
+    }`),'Tạo vec![1,2,3] và in tổng.',rm(S`    let v = vec![1, 2, 3];
+    let s: i32 = v.iter().sum();
+    println!("{s}");`));
+T('rust','Option và Result','Rust không có null. Option: Some/None; Result: Ok/Err. Buộc phải xử lý cả hai.','Xử lý lỗi an toàn.',rm(S`    match "42".parse::<i32>() {
+        Ok(n) => println!("so {n}"),
+        Err(_) => println!("khong phai so"),
+    }`),'Lấy phần tử thứ 10 của vec bằng get, in "khong co" nếu None.',rm(S`    let v = vec![1];
+    match v.get(10) {
+        Some(x) => println!("{x}"),
+        None => println!("khong co"),
+    }`));
+/* ===== C ===== */
+const CI=(inc,b)=>inc.split(' ').map(h=>`#include <${h}.h>`).join('\n')+'\n\n'+b;
+T('c','Xử lý chuỗi','strlen, strcmp, strstr, snprintf trong string.h và stdio.h.','So sánh, tìm, ghép văn bản.',CI('stdio string',S`int main(void) {
+    char s[32] = "hoc C";
+    printf("%zu %d\n", strlen(s), strcmp(s, "hoc C") == 0);
+    if (strstr(s, "C")) printf("co chu C\n");
+    return 0;
+}`),'Đếm số chữ a trong "banana".',cm(S`    const char *s = "banana";
+    int n = 0;
+    for (; *s; s++)
+        if (*s == 'a') n++;
+    printf("%d\n", n);`));
+T('c','Đọc ghi file','fopen, fprintf, fgets, fclose. Luôn kiểm tra fopen có trả NULL.','Lưu dữ liệu, đọc log.',cm(S`    FILE *f = fopen("a.txt", "w");
+    if (!f) return 1;
+    fprintf(f, "xin chao\n");
+    fclose(f);
+    char d[64];
+    f = fopen("a.txt", "r");
+    if (!f) return 1;
+    while (fgets(d, sizeof d, f)) printf("%s", d);
+    fclose(f);`),'Ghi số 42 vào file rồi đọc lại.',cm(S`    FILE *f = fopen("b.txt", "w");
+    if (!f) return 1;
+    fprintf(f, "%d", 42);
+    fclose(f);
+    int x = 0;
+    f = fopen("b.txt", "r");
+    if (!f) return 1;
+    if (fscanf(f, "%d", &x) == 1) printf("%d\n", x);
+    fclose(f);`));
+T('c','Cấp phát động','malloc, realloc thay đổi kích thước mảng khi chạy; free đúng một lần.','Khi chưa biết trước số phần tử.',CI('stdio stdlib',S`int main(void) {
+    int n = 0, cap = 2, *a = malloc(cap * sizeof *a);
+    if (!a) return 1;
+    for (int i = 0; i < 5; i++) {
+        if (n == cap) {
+            int *t = realloc(a, (cap *= 2) * sizeof *a);
+            if (!t) { free(a); return 1; }
+            a = t;
+        }
+        a[n++] = i;
+    }
+    printf("%d phan tu, suc chua %d\n", n, cap);
+    free(a);
+    return 0;
+}`),'Cấp phát 10 số, gán i*i, in phần tử cuối.',CI('stdio stdlib',S`int main(void) {
+    int *a = malloc(10 * sizeof *a);
+    if (!a) return 1;
+    for (int i = 0; i < 10; i++) a[i] = i * i;
+    printf("%d\n", a[9]);
+    free(a);
+    return 0;
+}`));
+T('c','Con trỏ hàm','Biến lưu địa chỉ một hàm, truyền được vào hàm khác.','Callback, sắp xếp bằng qsort.',CI('stdio stdlib',S`int tang(const void *a, const void *b) {
+    return *(const int *)a - *(const int *)b;
+}
+
+int main(void) {
+    int a[] = {5, 2, 8};
+    qsort(a, 3, sizeof a[0], tang);
+    printf("%d %d %d\n", a[0], a[1], a[2]);
+    return 0;
+}`),'Viết ap_dung(f, x) gọi f(x).',C(S`int gap_doi(int x) { return 2 * x; }
+
+int ap_dung(int (*f)(int), int x) { return f(x); }
+
+int main(void) {
+    printf("%d\n", ap_dung(gap_doi, 5));
+    return 0;
+}`));
+T('c','Toán tử bit','& | ^ ~ << >> thao tác trên từng bit.','Cờ quyền, giao thức mạng, mật mã.',cm(S`    unsigned doc = 4, ghi = 2;
+    unsigned quyen = doc | ghi;
+    printf("%u %d %u\n", quyen, (quyen & ghi) != 0, 1u << 4);`),'Kiểm tra số 13 là lẻ bằng &.',cm(S`    printf("%d\n", 13 & 1);`));
+T('c','Tiền xử lý và nhiều file','#define tạo hằng và macro. Dự án lớn tách khai báo vào file .h, cài đặt vào file .c.','Tổ chức mã nguồn.',C(S`#define N 5
+#define BINH(x) ((x) * (x))
+
+int main(void) {
+    printf("%d %d\n", N, BINH(N + 1));
+    return 0;
+}`),'Tạo macro MAX(a, b).',C(S`#define MAX(a, b) ((a) > (b) ? (a) : (b))
+
+int main(void) {
+    printf("%d\n", MAX(3, 7));
+    return 0;
+}`));
+
+/* ===== C++ ===== */
+const PI=(inc,b)=>inc.split(' ').map(h=>`#include <${h}>`).join('\n')+'\nusing namespace std;\n\n'+b;
+T('cpp','Chuỗi và stringstream','Cắt, tìm, tách từ trong string.','Xử lý dữ liệu văn bản.',PI('iostream string sstream',S`int main() {
+    string s = "hoc lap trinh", tu;
+    cout << s.substr(0, 3) << " " << s.find("lap") << endl;
+    stringstream ss(s);
+    while (ss >> tu) cout << "[" << tu << "]";
+    return 0;
+}`),'Đếm số từ trong "a b c".',PI('iostream string sstream',S`int main() {
+    stringstream ss("a b c");
+    string t;
+    int n = 0;
+    while (ss >> t) n++;
+    cout << n << endl;
+    return 0;
+}`));
+T('cpp','File','ofstream ghi, ifstream đọc; tự đóng khi ra khỏi phạm vi.','Lưu và tải dữ liệu.',PI('iostream fstream string',S`int main() {
+    {
+        ofstream f("a.txt");
+        f << "dong 1\ndong 2\n";
+    }
+    ifstream in("a.txt");
+    string d;
+    while (getline(in, d)) cout << d << endl;
+    return 0;
+}`),'Ghi 3 dòng rồi đếm số dòng.',PI('iostream fstream string',S`int main() {
+    {
+        ofstream f("b.txt");
+        f << "1\n2\n3\n";
+    }
+    ifstream in("b.txt");
+    string d;
+    int n = 0;
+    while (getline(in, d)) n++;
+    cout << n << endl;
+    return 0;
+}`));
+T('cpp','Ngoại lệ','throw ném lỗi, try/catch bắt lỗi.','Dữ liệu sai, tài nguyên thiếu.',PI('iostream stdexcept',S`double chia(double a, double b) {
+    if (b == 0) throw invalid_argument("chia cho 0");
+    return a / b;
+}
+
+int main() {
+    try {
+        chia(1, 0);
+    } catch (const exception &e) {
+        cout << e.what() << endl;
+    }
+    return 0;
+}`),'Ném và bắt runtime_error.',PI('iostream stdexcept',S`int main() {
+    try {
+        throw runtime_error("loi");
+    } catch (const runtime_error &e) {
+        cout << e.what() << endl;
+    }
+    return 0;
+}`));
+T('cpp','Template','Viết một lần, dùng cho nhiều kiểu.','Hàm và cấu trúc dữ liệu tổng quát.',P(S`template <typename T>
+T lon_nhat(T a, T b) {
+    return a > b ? a : b;
+}
+
+int main() {
+    cout << lon_nhat(3, 9) << " " << lon_nhat(2.5, 1.5) << endl;
+    return 0;
+}`),'Viết template cong(a, b).',P(S`template <typename T>
+T cong(T a, T b) { return a + b; }
+
+int main() {
+    cout << cong(1, 2) << endl;
+    return 0;
+}`));
+T('cpp','Kế thừa và đa hình','virtual cho phép lớp con viết đè và được gọi qua lớp cha.','Nhiều loại đối tượng chung giao diện.',PI('iostream memory vector',S`struct Hinh {
+    virtual double dt() const = 0;
+    virtual ~Hinh() = default;
+};
+struct Vuong : Hinh {
+    double c;
+    Vuong(double c) : c(c) {}
+    double dt() const override { return c * c; }
+};
+
+int main() {
+    vector<unique_ptr<Hinh>> ds;
+    ds.push_back(make_unique<Vuong>(3));
+    for (auto &h : ds) cout << h->dt() << endl;
+    return 0;
+}`),'Tạo lớp Cho kế thừa Vat, kêu "Gau".',P(S`struct Vat {
+    virtual const char *keu() const { return "..."; }
+    virtual ~Vat() = default;
+};
+struct Cho : Vat {
+    const char *keu() const override { return "Gau"; }
+};
+
+int main() {
+    Cho c;
+    const Vat &v = c;
+    cout << v.keu() << endl;
+    return 0;
+}`));
+T('cpp','Lambda và algorithm','Hàm không tên, dùng với sort, count_if, find_if.','Lọc và sắp xếp gọn.',PI('iostream vector algorithm',S`int main() {
+    vector<int> v = {5, 2, 8, 1};
+    sort(v.begin(), v.end(), [](int a, int b) { return a > b; });
+    for (int x : v) cout << x << " ";
+    cout << endl << count_if(v.begin(), v.end(), [](int x) { return x % 2 == 0; });
+    return 0;
+}`),'Đếm số lớn hơn 3 trong {1,4,6}.',PI('iostream vector algorithm',S`int main() {
+    vector<int> v = {1, 4, 6};
+    cout << count_if(v.begin(), v.end(), [](int x) { return x > 3; }) << endl;
+    return 0;
+}`));
+
+/* ===== C# (top-level) ===== */
+T('cs','Xử lý chuỗi','Split, Join, Replace, Contains, ToUpper.','Xử lý văn bản.',cs(S`var s = "hoc lap trinh";
+var tu = s.Split(' ');
+Console.WriteLine(string.Join("-", tu));
+Console.WriteLine(s.ToUpper().Contains("LAP"));`),'Đếm số từ trong "a b c".',cs(S`Console.WriteLine("a b c".Split(' ').Length);`));
+T('cs','Đọc ghi file','Lớp File có WriteAllText, ReadAllLines.','Lưu dữ liệu.',cs(S`using System.IO;
+
+File.WriteAllText("a.txt", "dong 1\ndong 2\n");
+foreach (var d in File.ReadAllLines("a.txt")) Console.WriteLine(d);`),'Ghi "42" rồi đọc lại.',cs(S`using System.IO;
+
+File.WriteAllText("b.txt", "42");
+Console.WriteLine(File.ReadAllText("b.txt"));`));
+T('cs','Interface và kế thừa','interface quy định hàm lớp phải có; lớp có thể thực hiện nhiều interface.','Thiết kế linh hoạt.',cs(S`IKeu v = new Cho();
+Console.WriteLine(v.Keu());
+
+interface IKeu { string Keu(); }
+class Cho : IKeu { public string Keu() => "Gau"; }`),'Thêm lớp Meo thực hiện IKeu.',cs(S`IKeu v = new Meo();
+Console.WriteLine(v.Keu());
+
+interface IKeu { string Keu(); }
+class Meo : IKeu { public string Keu() => "Meo"; }`));
+T('cs','Record và enum','record là kiểu dữ liệu gọn, so sánh theo giá trị; enum liệt kê lựa chọn.','Chứa dữ liệu.',cs(S`var a = new User("An", Vai.HocSinh);
+Console.WriteLine(a);
+Console.WriteLine(a == new User("An", Vai.HocSinh));
+
+enum Vai { HocSinh, Admin }
+record User(string Ten, Vai Vai);`),'Tạo record Diem(X, Y) và in tổng.',cs(S`var d = new Diem(3, 4);
+Console.WriteLine(d.X + d.Y);
+
+record Diem(int X, int Y);`));
+T('cs','Generic','<T> giúp một hàm hay lớp dùng cho nhiều kiểu.','Code tái sử dụng.',cs(S`T Dau<T>(T[] a) => a[0];
+
+Console.WriteLine(Dau(new[] { 3, 4 }));
+Console.WriteLine(Dau(new[] { "a", "b" }));`),'Viết hàm Cuoi<T>.',cs(S`T Cuoi<T>(T[] a) => a[a.Length - 1];
+
+Console.WriteLine(Cuoi(new[] { 1, 2, 3 }));`));
+T('cs','async và await','Chờ việc chậm mà không chặn chương trình.','Gọi mạng, đọc file lớn, giao diện.',cs(S`using System.Threading.Tasks;
+
+async Task<int> Lay()
+{
+    await Task.Delay(100);
+    return 7;
+}
+
+Console.WriteLine(await Lay());`),'Viết hàm async trả chuỗi "xong".',cs(S`using System.Threading.Tasks;
+
+async Task<string> Lam()
+{
+    await Task.Delay(10);
+    return "xong";
+}
+
+Console.WriteLine(await Lam());`));
+
+/* ===== Java ===== */
+const JM=(b,i='')=>J('    public static void main(String[] args) throws Exception {\n'+b+'\n    }',i);
+T('java','Chuỗi và StringBuilder','split, contains, replace; StringBuilder ghép chuỗi nhiều lần hiệu quả.','Xử lý văn bản.',jm(S`        String s = "hoc lap trinh";
+        System.out.println(String.join("-", s.split(" ")));
+        StringBuilder b = new StringBuilder("abc");
+        System.out.println(b.reverse());`),'Đếm số từ trong "a b c".',jm(S`        System.out.println("a b c".split(" ").length);`));
+T('java','Đọc ghi file','java.nio.file.Files đọc ghi ngắn gọn.','Lưu dữ liệu.',JM(S`        Path p = Path.of("a.txt");
+        Files.writeString(p, "dong 1\ndong 2\n");
+        for (String d : Files.readAllLines(p)) System.out.println(d);`,'import java.nio.file.*;\n\n'),'Ghi "42" rồi đọc lại.',JM(S`        Path p = Path.of("b.txt");
+        Files.writeString(p, "42");
+        System.out.println(Files.readString(p));`,'import java.nio.file.*;\n\n'));
+T('java','Interface','Quy định hàm lớp phải có.','Thiết kế linh hoạt.',J(S`    public static void main(String[] args) {
+        Keu v = new Cho();
+        System.out.println(v.keu());
+    }`,'interface Keu { String keu(); }\nclass Cho implements Keu { public String keu() { return "Gau"; } }\n\n'),'Thêm lớp Meo.',J(S`    public static void main(String[] args) {
+        System.out.println(new Meo().keu());
+    }`,'interface Keu { String keu(); }\nclass Meo implements Keu { public String keu() { return "Meo"; } }\n\n'));
+T('java','Record và enum','record chứa dữ liệu gọn; enum liệt kê lựa chọn.','Mô hình dữ liệu.',J(S`    public static void main(String[] args) {
+        User a = new User("An", Vai.HOC_SINH);
+        System.out.println(a);
+    }`,'enum Vai { HOC_SINH, ADMIN }\nrecord User(String ten, Vai vai) {}\n\n'),'Tạo record Diem(x, y), in tổng.',J(S`    public static void main(String[] args) {
+        Diem d = new Diem(3, 4);
+        System.out.println(d.x() + d.y());
+    }`,'record Diem(int x, int y) {}\n\n'));
+T('java','Lambda và Stream','Lọc, biến đổi danh sách theo chuỗi thao tác.','Xử lý dữ liệu.',jm(S`        var kq = java.util.List.of(1, 2, 3, 4).stream()
+            .filter(x -> x % 2 == 0).map(x -> x * x).toList();
+        System.out.println(kq);`),'Tính tổng {1,2,3} bằng stream.',jm(S`        System.out.println(java.util.stream.IntStream.of(1, 2, 3).sum());`));
+T('java','Đa luồng','Thread chạy việc song song; join chờ xong.','Server, xử lý nhiều việc cùng lúc.',JM(S`        Thread t = new Thread(() -> System.out.println("trong luong phu"));
+        t.start();
+        t.join();
+        System.out.println("xong");`),'Tạo luồng in số 7.',JM(S`        Thread t = new Thread(() -> System.out.println(7));
+        t.start();
+        t.join();`));
+
+/* ===== Rust ===== */
+T('rust','String và &str','String sở hữu dữ liệu, &str là lát mượn.','Xử lý văn bản.',rm(S`    let s = String::from("hoc lap trinh");
+    let tu: Vec<&str> = s.split_whitespace().collect();
+    println!("{} {}", tu.join("-"), s.to_uppercase());`),'Đếm số từ trong "a b c".',rm(S`    println!("{}", "a b c".split_whitespace().count());`));
+T('rust','File và toán tử ?','std::fs đọc ghi; ? trả lỗi sớm cho nơi gọi.','Thao tác có thể thất bại.','use std::fs;\n\nfn main() -> std::io::Result<()> {\n    fs::write("a.txt", "xin chao")?;\n    println!("{}", fs::read_to_string("a.txt")?);\n    Ok(())\n}','Ghi "42" rồi đọc lại.','use std::fs;\n\nfn main() -> std::io::Result<()> {\n    fs::write("b.txt", "42")?;\n    println!("{}", fs::read_to_string("b.txt")?);\n    Ok(())\n}');
+T('rust','Trait','Trait quy định hành vi chung, giống interface.','Đa hình.','trait Keu {\n    fn keu(&self) -> &str;\n}\nstruct Cho;\nimpl Keu for Cho {\n    fn keu(&self) -> &str { "Gau" }\n}\n\n'+rm('    println!("{}", Cho.keu());'),'Thêm struct Meo.','trait Keu {\n    fn keu(&self) -> &str;\n}\nstruct Meo;\nimpl Keu for Meo {\n    fn keu(&self) -> &str { "Meo" }\n}\n\n'+rm('    println!("{}", Meo.keu());'));
+T('rust','Generic và lifetime',"<T> dùng cho nhiều kiểu; 'a cho biết tham chiếu sống bao lâu.",'Hàm tổng quát trả về tham chiếu.',"fn dai_hon<'a>(a: &'a str, b: &'a str) -> &'a str {\n    if a.len() >= b.len() { a } else { b }\n}\n\n"+rm('    println!("{}", dai_hon("abc", "de"));'),'Viết dau<T: Copy>(v: &[T]) -> T.','fn dau<T: Copy>(v: &[T]) -> T {\n    v[0]\n}\n\n'+rm('    println!("{}", dau(&[9, 8]));'));
+T('rust','Iterator và closure','map, filter, sum, collect xử lý dãy không cần vòng lặp tay.','Code gọn và nhanh.',rm(S`    let v: Vec<i32> = (1..=6).filter(|x| x % 2 == 0).map(|x| x * x).collect();
+    println!("{:?}", v);`),'Tính tổng bình phương 1..=3.',rm(S`    let s: i32 = (1..=3).map(|x| x * x).sum();
+    println!("{s}");`));
+T('rust','Luồng và channel','thread::spawn chạy song song; channel gửi dữ liệu giữa các luồng.','Việc đồng thời, an toàn.','use std::sync::mpsc;\nuse std::thread;\n\n'+rm(S`    let (tx, rx) = mpsc::channel();
+    let h = thread::spawn(move || tx.send(7).unwrap());
+    println!("{}", rx.recv().unwrap());
+    h.join().unwrap();`),'Luồng phụ trả về 5*5 qua join.','use std::thread;\n\n'+rm(S`    let h = thread::spawn(|| 5 * 5);
+    println!("{}", h.join().unwrap());`));
+
+/* ===== Thuật toán: cùng chủ đề cho cả 5 ngôn ngữ ===== */
+const AL=[
+['Tìm kiếm nhị phân','Trên dãy đã sắp xếp, mỗi bước bỏ một nửa: O(log n).','Tra cứu nhanh.','Trả về số phần tử nhỏ hơn 6 trong {1,3,5,7,9}.'],
+['Sắp xếp nổi bọt','Đổi chỗ cặp kề nhau sai thứ tự: O(n²). Dễ hiểu, thực tế dùng hàm sắp xếp có sẵn.','Học tư duy thuật toán.','Sắp xếp {3,1,2} giảm dần.'],
+['Stack','Vào sau, ra trước.','Hoàn tác, kiểm tra ngoặc.','Đảo ngược chuỗi "abc" bằng stack.'],
+['Đệ quy','Hàm tự gọi lại, bắt buộc có điểm dừng.','Cây, chia để trị.','Tính tổng 1..10 bằng đệ quy.'],
+['Danh sách liên kết','Mỗi nút giữ giá trị và liên kết tới nút sau.','Nền của nhiều cấu trúc dữ liệu.','Đếm số nút của danh sách 3 phần tử.'],
+['Đếm tần suất','Đếm mỗi phần tử xuất hiện mấy lần bằng mảng hoặc bảng băm.','Phân tích văn bản, log.','Đếm số lần chữ n có trong "banana".']];
+const A=(k,i,code,sol)=>T(k,AL[i][0],AL[i][1],AL[i][2],code,AL[i][3],sol);
+
+A('c',0,cm(S`    int a[] = {1,3,5,7,9}, l = 0, r = 4;
+    while (l <= r) {
+        int m = (l + r) / 2;
+        if (a[m] == 7) { printf("vi tri %d\n", m); break; }
+        if (a[m] < 7) l = m + 1; else r = m - 1;
+    }`),cm(S`    int a[] = {1,3,5,7,9}, l = 0, r = 5;
+    while (l < r) {
+        int m = (l + r) / 2;
+        if (a[m] < 6) l = m + 1; else r = m;
+    }
+    printf("%d\n", l);`));
+A('c',1,cm(S`    int a[] = {5,2,8,1}, n = 4;
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j + 1 < n - i; j++)
+            if (a[j] > a[j+1]) { int t = a[j]; a[j] = a[j+1]; a[j+1] = t; }
+    for (int i = 0; i < n; i++) printf("%d ", a[i]);`),cm(S`    int a[] = {3,1,2};
+    for (int i = 0; i < 3; i++)
+        for (int j = 0; j < 2 - i; j++)
+            if (a[j] < a[j+1]) { int t = a[j]; a[j] = a[j+1]; a[j+1] = t; }
+    printf("%d %d %d\n", a[0], a[1], a[2]);`));
+A('c',2,cm(S`    int st[10], top = 0;
+    st[top++] = 1;
+    st[top++] = 2;
+    printf("%d\n", st[--top]);
+    printf("%d\n", st[--top]);`),cm(S`    const char *s = "abc";
+    char st[10];
+    int top = 0;
+    while (*s) st[top++] = *s++;
+    while (top) putchar(st[--top]);`));
+A('c',3,C(S`int gt(int n) { return n <= 1 ? 1 : n * gt(n - 1); }
+
+int main(void) {
+    printf("%d\n", gt(5));
+    return 0;
+}`),C(S`int tong(int n) { return n == 0 ? 0 : n + tong(n - 1); }
+
+int main(void) {
+    printf("%d\n", tong(10));
+    return 0;
+}`));
+A('c',4,C(S`struct Nut { int v; struct Nut *sau; };
+
+int main(void) {
+    struct Nut b = {2, NULL}, a = {1, &b};
+    for (struct Nut *p = &a; p; p = p->sau) printf("%d ", p->v);
+    return 0;
+}`),C(S`struct Nut { int v; struct Nut *sau; };
+
+int main(void) {
+    struct Nut c = {3, NULL}, b = {2, &c}, a = {1, &b};
+    int n = 0;
+    for (struct Nut *p = &a; p; p = p->sau) n++;
+    printf("%d\n", n);
+    return 0;
+}`));
+A('c',5,cm(S`    const char *s = "hello";
+    int dem[256] = {0};
+    for (; *s; s++) dem[(unsigned char)*s]++;
+    printf("l: %d\n", dem['l']);`),cm(S`    const char *s = "banana";
+    int dem[256] = {0};
+    for (; *s; s++) dem[(unsigned char)*s]++;
+    printf("%d\n", dem['n']);`));
+
+A('cpp',0,PI('iostream vector algorithm',S`int main() {
+    vector<int> v = {1,3,5,7,9};
+    auto it = lower_bound(v.begin(), v.end(), 7);
+    cout << it - v.begin() << endl;
+    return 0;
+}`),PI('iostream vector algorithm',S`int main() {
+    vector<int> v = {1,3,5,7,9};
+    cout << lower_bound(v.begin(), v.end(), 6) - v.begin() << endl;
+    return 0;
+}`));
+A('cpp',1,PI('iostream vector utility',S`int main() {
+    vector<int> v = {5,2,8,1};
+    for (size_t i = 0; i < v.size(); i++)
+        for (size_t j = 0; j + 1 < v.size() - i; j++)
+            if (v[j] > v[j+1]) swap(v[j], v[j+1]);
+    for (int x : v) cout << x << " ";
+    return 0;
+}`),PI('iostream vector algorithm functional',S`int main() {
+    vector<int> v = {3,1,2};
+    sort(v.begin(), v.end(), greater<int>());
+    for (int x : v) cout << x << " ";
+    return 0;
+}`));
+A('cpp',2,PI('iostream stack',S`int main() {
+    stack<int> s;
+    s.push(1); s.push(2);
+    while (!s.empty()) { cout << s.top() << " "; s.pop(); }
+    return 0;
+}`),PI('iostream stack',S`int main() {
+    stack<char> s;
+    for (char c : {'a','b','c'}) s.push(c);
+    while (!s.empty()) { cout << s.top(); s.pop(); }
+    return 0;
+}`));
+A('cpp',3,P(S`long gt(int n) { return n <= 1 ? 1 : n * gt(n - 1); }
+
+int main() {
+    cout << gt(5) << endl;
+    return 0;
+}`),P(S`int tong(int n) { return n == 0 ? 0 : n + tong(n - 1); }
+
+int main() {
+    cout << tong(10) << endl;
+    return 0;
+}`));
+A('cpp',4,PI('iostream list',S`int main() {
+    list<int> l = {2, 3};
+    l.push_front(1);
+    for (int x : l) cout << x << " ";
+    return 0;
+}`),PI('iostream list',S`int main() {
+    list<int> l = {1, 2, 3};
+    cout << l.size() << endl;
+    return 0;
+}`));
+A('cpp',5,PI('iostream map string',S`int main() {
+    map<char,int> d;
+    for (char c : string("hello")) d[c]++;
+    for (auto &p : d) cout << p.first << ":" << p.second << " ";
+    return 0;
+}`),PI('iostream map string',S`int main() {
+    map<char,int> d;
+    for (char c : string("banana")) d[c]++;
+    cout << d['n'] << endl;
+    return 0;
+}`));
+
+A('cs',0,cs(S`var a = new[] { 1, 3, 5, 7, 9 };
+Console.WriteLine(Array.BinarySearch(a, 7));`),cs(S`var a = new[] { 1, 3, 5, 7, 9 };
+int l = 0, r = a.Length;
+while (l < r)
+{
+    int m = (l + r) / 2;
+    if (a[m] < 6) l = m + 1; else r = m;
+}
+Console.WriteLine(l);`));
+A('cs',1,cs(S`var a = new[] { 5, 2, 8, 1 };
+for (int i = 0; i < a.Length; i++)
+    for (int j = 0; j + 1 < a.Length - i; j++)
+        if (a[j] > a[j + 1]) (a[j], a[j + 1]) = (a[j + 1], a[j]);
+Console.WriteLine(string.Join(" ", a));`),cs(S`var a = new[] { 3, 1, 2 };
+Array.Sort(a);
+Array.Reverse(a);
+Console.WriteLine(string.Join(" ", a));`));
+A('cs',2,cs(S`using System.Collections.Generic;
+
+var s = new Stack<int>();
+s.Push(1);
+s.Push(2);
+Console.WriteLine(s.Pop());`),cs(S`using System.Collections.Generic;
+
+var s = new Stack<char>("abc");
+while (s.Count > 0) Console.Write(s.Pop());`));
+A('cs',3,cs(S`long Gt(int n) => n <= 1 ? 1 : n * Gt(n - 1);
+
+Console.WriteLine(Gt(5));`),cs(S`int Tong(int n) => n == 0 ? 0 : n + Tong(n - 1);
+
+Console.WriteLine(Tong(10));`));
+A('cs',4,cs(S`using System.Collections.Generic;
+
+var l = new LinkedList<int>();
+l.AddLast(2);
+l.AddFirst(1);
+foreach (var x in l) Console.Write(x + " ");`),cs(S`using System.Collections.Generic;
+
+var l = new LinkedList<int>(new[] { 1, 2, 3 });
+Console.WriteLine(l.Count);`));
+A('cs',5,cs(S`using System.Collections.Generic;
+
+var d = new Dictionary<char, int>();
+foreach (var c in "hello") d[c] = d.GetValueOrDefault(c) + 1;
+Console.WriteLine(d['l']);`),cs(S`using System.Linq;
+
+Console.WriteLine("banana".Count(c => c == 'n'));`));
+
+A('java',0,jm(S`        int[] a = {1,3,5,7,9};
+        System.out.println(java.util.Arrays.binarySearch(a, 7));`),jm(S`        int[] a = {1,3,5,7,9};
+        int l = 0, r = a.length;
+        while (l < r) {
+            int m = (l + r) / 2;
+            if (a[m] < 6) l = m + 1; else r = m;
+        }
+        System.out.println(l);`));
+A('java',1,jm(S`        int[] a = {5,2,8,1};
+        for (int i = 0; i < a.length; i++)
+            for (int j = 0; j + 1 < a.length - i; j++)
+                if (a[j] > a[j+1]) { int t = a[j]; a[j] = a[j+1]; a[j+1] = t; }
+        System.out.println(java.util.Arrays.toString(a));`),jm(S`        Integer[] a = {3,1,2};
+        java.util.Arrays.sort(a, java.util.Collections.reverseOrder());
+        System.out.println(java.util.Arrays.toString(a));`));
+A('java',2,jm(S`        var s = new java.util.ArrayDeque<Integer>();
+        s.push(1);
+        s.push(2);
+        System.out.println(s.pop());`),jm(S`        var s = new java.util.ArrayDeque<Character>();
+        for (char c : "abc".toCharArray()) s.push(c);
+        while (!s.isEmpty()) System.out.print(s.pop());`));
+A('java',3,J(S`    static long gt(int n) { return n <= 1 ? 1 : n * gt(n - 1); }
+
+    public static void main(String[] args) {
+        System.out.println(gt(5));
+    }`),J(S`    static int tong(int n) { return n == 0 ? 0 : n + tong(n - 1); }
+
+    public static void main(String[] args) {
+        System.out.println(tong(10));
+    }`));
+A('java',4,jm(S`        var l = new java.util.LinkedList<Integer>();
+        l.add(2);
+        l.addFirst(1);
+        System.out.println(l);`),jm(S`        var l = new java.util.LinkedList<>(java.util.List.of(1, 2, 3));
+        System.out.println(l.size());`));
+A('java',5,jm(S`        var d = new java.util.HashMap<Character,Integer>();
+        for (char c : "hello".toCharArray()) d.merge(c, 1, Integer::sum);
+        System.out.println(d);`),jm(S`        System.out.println("banana".chars().filter(c -> c == 'n').count());`));
+
+A('rust',0,rm(S`    let v = [1,3,5,7,9];
+    println!("{:?}", v.binary_search(&7));`),rm(S`    let v = [1,3,5,7,9];
+    println!("{}", v.partition_point(|&x| x < 6));`));
+A('rust',1,rm(S`    let mut v = vec![5,2,8,1];
+    for i in 0..v.len() {
+        for j in 0..v.len() - 1 - i {
+            if v[j] > v[j+1] { v.swap(j, j+1); }
+        }
+    }
+    println!("{:?}", v);`),rm(S`    let mut v = vec![3,1,2];
+    v.sort_by(|a, b| b.cmp(a));
+    println!("{:?}", v);`));
+A('rust',2,rm(S`    let mut s = Vec::new();
+    s.push(1);
+    s.push(2);
+    println!("{:?}", s.pop());`),rm(S`    let mut s: Vec<char> = "abc".chars().collect();
+    while let Some(c) = s.pop() { print!("{c}"); }`));
+A('rust',3,'fn gt(n: u64) -> u64 {\n    if n <= 1 { 1 } else { n * gt(n - 1) }\n}\n\n'+rm('    println!("{}", gt(5));'),'fn tong(n: u32) -> u32 {\n    if n == 0 { 0 } else { n + tong(n - 1) }\n}\n\n'+rm('    println!("{}", tong(10));'));
+A('rust',4,'struct Nut {\n    v: i32,\n    sau: Option<Box<Nut>>,\n}\n\n'+rm(S`    let ds = Nut { v: 1, sau: Some(Box::new(Nut { v: 2, sau: None })) };
+    let mut p = Some(&ds);
+    while let Some(n) = p {
+        println!("{}", n.v);
+        p = n.sau.as_deref();
+    }`),'use std::collections::LinkedList;\n\n'+rm(S`    let l = LinkedList::from([1, 2, 3]);
+    println!("{}", l.len());`));
+A('rust',5,'use std::collections::HashMap;\n\n'+rm(S`    let mut d = HashMap::new();
+    for c in "hello".chars() {
+        *d.entry(c).or_insert(0) += 1;
+    }
+    println!("{}", d[&'l']);`),rm(`    println!("{}", "banana".chars().filter(|&c| c == 'n').count());`));
+
+/* ===== Dự án cuối ===== */
+const DA=(k,code,sol)=>T(k,'Dự án: quản lý điểm','Ghép dữ liệu, hàm và vòng lặp thành chương trình hoàn chỉnh.','Ôn tập cả khóa.',code,'Thêm phần in điểm cao nhất của {7, 9, 8}.',sol);
+DA('c',C(S`double tb(const int *a, int n) {
+    int s = 0;
+    for (int i = 0; i < n; i++) s += a[i];
+    return n ? (double)s / n : 0;
+}
+
+int main(void) {
+    int d[] = {7, 9, 8};
+    printf("TB: %.2f\n", tb(d, 3));
+    return 0;
+}`),cm(S`    int d[] = {7, 9, 8}, m = d[0];
+    for (int i = 1; i < 3; i++) if (d[i] > m) m = d[i];
+    printf("%d\n", m);`));
+DA('cpp',PI('iostream vector numeric',S`int main() {
+    vector<int> d = {7, 9, 8};
+    cout << "TB: " << accumulate(d.begin(), d.end(), 0.0) / d.size() << endl;
+    return 0;
+}`),PI('iostream vector algorithm',S`int main() {
+    vector<int> d = {7, 9, 8};
+    cout << *max_element(d.begin(), d.end()) << endl;
+    return 0;
+}`));
+DA('cs',cs(S`using System.Linq;
+
+var d = new[] { 7, 9, 8 };
+Console.WriteLine($"TB: {d.Average():F2}");`),cs(S`using System.Linq;
+
+Console.WriteLine(new[] { 7, 9, 8 }.Max());`));
+DA('java',jm(S`        int[] d = {7, 9, 8};
+        System.out.println("TB: " + java.util.Arrays.stream(d).average().orElse(0));`),jm(S`        int[] d = {7, 9, 8};
+        System.out.println(java.util.Arrays.stream(d).max().getAsInt());`));
+DA('rust',rm(S`    let d = [7, 9, 8];
+    let tb = d.iter().sum::<i32>() as f64 / d.len() as f64;
+    println!("TB: {tb:.2}");`),rm(S`    let d = [7, 9, 8];
+    println!("{}", d.iter().max().unwrap());`));
+
+for(const g of Object.values(LG))g.L.forEach((l,i)=>l.ch=i<7?'Chương 1. Cơ bản':i<13?'Chương 2. Trung cấp':i<19?'Chương 3. Thuật toán':'Chương 4. Dự án');
+</script>
+
+<script>
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('pylab.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('pylab.'+k,JSON.stringify(v))}catch(e){}}};
+let cur=Math.min(store.get('cur',0),L.length-1), mode='learn', done=store.get('done',{}), codes=store.get('codes',{});
+let files=store.get('files',{'main.py':'# Viết code của bạn ở đây\nprint("Xin chào")\n'}), file=Object.keys(files)[0];
+
+let lk=store.get('lk','c'), li=store.get('li',0), lcodes=store.get('lcodes',{});
+if(!LG[lk])lk='c'; if(!LG[lk].L[li])li=0;
+const lkey=()=>lk+li, lcur=()=>LG[lk].L[li];
+
+/* ---------- Editor ---------- */
+let ed=null, ta=null, silent=false;
+const getCode=()=>ed?ed.getValue():ta?ta.value:'';
+function setCode(s){silent=true;ed?ed.setValue(s):ta&&(ta.value=s);silent=false;markers([]);lintSoon()}
+const stored=()=>mode==='play'?files[file]:mode==='lang'?(lcodes[lkey()]??lcur().code):(codes[L[cur].id]??L[cur].code);
+function save(){if(mode==='lang'){lcodes[lkey()]=getCode();store.set('lcodes',lcodes)}else if(mode==='play'){files[file]=getCode();store.set('files',files)}else{codes[L[cur].id]=getCode();store.set('codes',codes)}}
+function onEdit(){if(silent)return;save();markers([]);lintSoon()}
+function fallback(){if(ed||ta)return;ta=document.createElement('textarea');ta.spellcheck=false;ta.setAttribute('aria-label','Code Python');$('editor').append(ta);ta.value=stored();ta.oninput=onEdit;
+ ta.onkeydown=e=>{if(e.key==='Tab'){e.preventDefault();ta.setRangeText('    ',ta.selectionStart,ta.selectionEnd,'end');onEdit()}if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run(false)}}}
+function initEditor(){
+ if(!window.require||matchMedia('(pointer:coarse)').matches)return fallback();
+ const base='https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/';
+ window.MonacoEnvironment={getWorkerUrl:()=>URL.createObjectURL(new Blob([`self.MonacoEnvironment={baseUrl:'${base}'};importScripts('${base}vs/base/worker/workerMain.js')`],{type:'text/javascript'}))};
+ require.config({paths:{vs:base+'vs'}});
+ const t=setTimeout(fallback,12000);
+ require(['vs/editor/editor.main'],()=>{clearTimeout(t);const v=ta?ta.value:stored();if(ta){ta.remove();ta=null}
+  ed=monaco.editor.create($('editor'),{value:v,language:mode==='lang'?LG[lk].mono:'python',theme:'vs-dark',automaticLayout:true,fontSize:14,tabSize:4,minimap:{enabled:false},scrollBeyondLastLine:false});
+  ed.onDidChangeModelContent(onEdit);
+  ed.addCommand(monaco.KeyMod.CtrlCmd|monaco.KeyCode.Enter,()=>run(false));
+  const SN={print:'print(${1})',input:'input("${1}")',if:'if ${1:điều_kiện}:\n\t${0:pass}',for:'for ${1:i} in range(${2:10}):\n\t${0:pass}',while:'while ${1:điều_kiện}:\n\t${0:pass}',def:'def ${1:ten_ham}(${2}):\n\t${0:pass}',class:'class ${1:Ten}:\n\tdef __init__(self):\n\t\t${0:pass}',try:'try:\n\t${1:pass}\nexcept ${2:Exception} as e:\n\tprint(e)',import:'import ${1:math}',len:'len(${1})',range:'range(${1})',return:'return ${1}',else:'else:\n\t',elif:'elif ${1}:\n\t',True:'True',False:'False',None:'None'};
+  monaco.languages.registerCompletionItemProvider('python',{provideCompletionItems(m,p){const w=m.getWordUntilPosition(p),range={startLineNumber:p.lineNumber,endLineNumber:p.lineNumber,startColumn:w.startColumn,endColumn:w.endColumn};
+   const own=[...new Set(m.getValue().match(/[A-Za-z_]\w{2,}/g)||[])].filter(x=>!SN[x]&&x!==w.word);
+   return{suggestions:[...Object.entries(SN).map(([k,s])=>({label:k,insertText:s,insertTextRules:4,kind:monaco.languages.CompletionItemKind.Snippet,range})),...own.map(x=>({label:x,insertText:x,kind:monaco.languages.CompletionItemKind.Text,range}))]}}});
+  lintSoon();
+ },()=>{clearTimeout(t);fallback()});
+}
+
+/* ---------- Lỗi tiếng Việt ---------- */
+const HELP=[
+['Ngoặc',/./,'Mỗi ( [ { phải có ) ] } tương ứng, đúng thứ tự.'],
+['Chuỗi',/./,'Thêm dấu " ở cuối chuỗi.'],
+['Chấm phẩy',/./,'Trong C, C++, C#, Java mỗi câu lệnh kết thúc bằng ;'],
+['SyntaxError',/was never closed|unexpected EOF/,'Thiếu dấu đóng ngoặc ) ] } hoặc dấu nháy.'],
+['SyntaxError',/unterminated|EOL/,'Chuỗi thiếu dấu nháy đóng.'],
+['SyntaxError',/expected ':'/,'Thiếu dấu hai chấm : ở cuối dòng if / for / while / def / class.'],
+['SyntaxError',/Missing parentheses/,'Python 3 cần ngoặc: print("...").'],
+['SyntaxError',/Maybe you meant '=='|cannot assign/,'So sánh dùng == ; dấu = chỉ để gán.'],
+['SyntaxError',/forgot a comma/,'Có thể bạn quên dấu phẩy giữa các phần tử.'],
+['SyntaxError',/./,'Sai cú pháp. Kiểm tra dòng được đánh dấu và dòng ngay trên nó: ngoặc, dấu phẩy, dấu :'],
+['IndentationError',/./,'Thụt lề sai. Sau dấu : phải thụt vào 4 dấu cách, các dòng cùng khối thẳng hàng.'],
+['TabError',/./,'Đang trộn Tab và dấu cách. Chỉ dùng 4 dấu cách.'],
+['NameError',/./,'Tên này chưa được tạo. Kiểm tra chính tả, chữ hoa/thường, hoặc bạn quên nháy quanh chuỗi, quên import.'],
+['TypeError',/concatenate|unsupported operand/,'Đang tính giữa hai kiểu không hợp nhau, ví dụ chuỗi + số. Đổi bằng int(), str().'],
+['TypeError',/argument/,'Gọi hàm sai số lượng hoặc tên tham số.'],
+['TypeError',/./,'Dùng sai kiểu dữ liệu. Thử print(type(biến)) để xem.'],
+['ValueError',/./,'Giá trị không đúng dạng, ví dụ int("abc").'],
+['IndexError',/./,'Vị trí vượt quá độ dài. Chỉ số bắt đầu từ 0, cuối là len - 1.'],
+['KeyError',/./,'Khóa không có trong dict. Dùng .get() hoặc kiểm tra bằng in.'],
+['AttributeError',/./,'Đối tượng không có hàm/thuộc tính này. Kiểm tra chính tả và kiểu.'],
+['ZeroDivisionError',/./,'Đang chia cho 0. Kiểm tra mẫu số trước.'],
+['ModuleNotFoundError',/./,'Thư viện không có trên trình duyệt. Cài bằng pip trên máy thật.'],
+['FileNotFoundError',/./,'Không thấy file. Kiểm tra tên, hoặc ghi file trước khi đọc.'],
+['RecursionError',/./,'Đệ quy không dừng. Thêm điều kiện dừng.'],
+['UnboundLocalError',/./,'Dùng biến trong hàm trước khi gán. Truyền nó làm tham số.'],
+['AssertionError',/./,'Một phép kiểm tra assert không đúng.']];
+const help=(t,m)=>(HELP.find(h=>h[0]===t&&h[1].test(m))||[0,0,'Đọc thông báo và xem lại dòng được đánh dấu.'])[2];
+let deco=[];
+function markers(list){
+ $('nerr').textContent=list.length;
+ if(ed){const m=ed.getModel();monaco.editor.setModelMarkers(m,'py',list.map(e=>{const line=Math.min(Math.max(e.line,1),m.getLineCount()),max=m.getLineMaxColumn(line);
+   let a=Math.min(e.col||m.getLineFirstNonWhitespaceColumn(line)||1,max),b=e.len?a+e.len:max;if(b<=a){a=Math.max(1,max-1);b=max}
+   return{startLineNumber:line,endLineNumber:line,startColumn:a,endColumn:b,severity:monaco.MarkerSeverity.Error,message:`${e.type}: ${e.msg}\n👉 ${help(e.type,e.msg)}`}}));
+  deco=ed.deltaDecorations(deco,list.map(e=>({range:new monaco.Range(e.line,1,e.line,1),options:{isWholeLine:true,className:'badline'}})))}
+ if(ta)ta.style.outline=list.length?'2px solid var(--err)':'';
+ views.prob=list.length?list.map(e=>`<button class="prob" data-line="${e.line}"><b class="e">● Dòng ${e.line}: ${esc(e.type)}</b> ${esc(e.msg)}<br>👉 ${esc(help(e.type,e.msg))}</button>`).join(''):'<span class="g">Không phát hiện lỗi.</span>';
+ if(tab==='prob')show('prob');
+}
+
+/* ---------- Kiểm tra C, C++, C#, Java, Rust ---------- */
+function checkC(src,k){
+ const out=[],st=[],pair={')':'(',']':'[','}':'{'};
+ const chars=/\/\/[^\n]*|\/\*[\s\S]*?(\*\/|$)|"(\\[\s\S]|[^"\\\n])*"?|'(\\[^'\n]+|[^'\\\n])'/g;
+ const clean=src.replace(chars,m=>{if(m[0]==='/')return m.replace(/[^\n]/g,' ');if(m[0]==='"'&&(m.length<2||!m.endsWith('"'))&&k!=='rust')return'\u0001'+' '.repeat(m.length-1);return m.replace(/[^\n]/g,'_')});
+ let line=1,col=1;
+ for(const c of clean){
+  if(c==='\u0001')out.push({line,col,type:'Chuỗi',msg:'thiếu dấu nháy đóng'});
+  if('([{'.includes(c))st.push({c,line,col});
+  else if(pair[c]){const o=st.pop();if(!o||o.c!==pair[c]){out.push({line,col,len:1,type:'Ngoặc',msg:`dấu ${c} không khớp`});st.length=0;break}}
+  if(c==='\n'){line++;col=1}else col++}
+ for(const o of st)out.push({line:o.line,col:o.col,len:1,type:'Ngoặc',msg:`dấu ${o.c} chưa được đóng`});
+ if(k!=='rust')clean.split('\n').forEach((s,i,all)=>{const t=s.trim(),next=(all.slice(i+1).find(x=>x.trim())||'').trim();
+  if(/^(printf|System\.out\.\w+|Console\.\w+|(std::)?cout|return)\b/.test(t)&&/[\w)\]"]$/.test(t)&&!/^[-+*\/.<>&|?:]/.test(next))out.push({line:i+1,col:s.trimEnd().length,len:1,type:'Chấm phẩy',msg:'có vẻ thiếu dấu ; cuối dòng'})});
+ return out;
+}
+
+/* ---------- Kết quả ---------- */
+const views={term:'<span class="d">Bấm ▶ Chạy để xem kết quả.</span>',prob:'',exp:'<span class="d">Bấm 💡 Giải thích code.</span>'};let tab='term';
+function show(t){tab=t;$('out').innerHTML=views[t];for(const b of $('tabs2').children)b.classList.toggle('on',b.dataset.t===t)}
+function term(html){views.term=html;show('term')}
+
+/* ---------- Python worker ---------- */
+let worker,ready=false,busy=null,timer,lintT,lintId=0;
+function boot(){
+ ready=false;$('status').textContent='Đang tải Python…';
+ const src=`const B='https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';let py,out='';
+ const dec=new TextDecoder();
+ const init=(async()=>{importScripts(B+'pyodide.js');py=await loadPyodide({indexURL:B});
+  py.setStdout({write:b=>{out+=dec.decode(b,{stream:true});if(out.length>2000)flush();return b.length}});
+  py.runPython(${JSON.stringify(PYCODE)});postMessage({k:'ready'})})();
+ init.catch(e=>postMessage({k:'fail',m:String(e)}));
+ function flush(){if(out){postMessage({k:'out',s:out});out=''}}
+ onmessage=async({data:d})=>{try{await init;
+  if(d.k==='lint'){const f=py.globals.get('_lint');postMessage({k:'lint',id:d.id,r:f(d.src)});f.destroy();return}
+  await py.loadPackagesFromImports(d.src+'\\n'+(d.check||''));postMessage({k:'start'});
+  const f=py.globals.get('_run'),r=f(d.src,JSON.stringify(d.inputs),d.seed,d.check||'');f.destroy();flush();postMessage({k:'done',r})
+ }catch(e){flush();postMessage({k:'done',r:JSON.stringify({ok:false,type:'Lỗi hệ thống',msg:String(e.message||e),line:1})})}}`;
+ try{worker=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})))}catch(e){$('status').textContent='Trình duyệt không chạy được Python: '+e.message;return}
+ worker.onmessage=({data:d})=>{
+  if(d.k==='ready'){ready=true;$('status').textContent='Python sẵn sàng ✓';lintSoon()}
+  else if(d.k==='fail'){$('status').textContent='Không tải được Python';term('<span class="e">Không tải được Python. Kiểm tra mạng rồi tải lại trang.\n'+esc(d.m)+'</span>');busy=null}
+  else if(d.k==='lint'){if(d.id===lintId&&!busy&&mode!=='lang')markers(JSON.parse(d.r))}
+  else if(d.k==='start'){$('status').textContent='Đang chạy…';timer=setTimeout(()=>stop('Chạy quá 20 giây, có thể bị lặp vô hạn.'),20000)}
+  else if(d.k==='out'){if(busy){busy.out+=d.s;term(esc(busy.out))}}
+  else if(d.k==='done')finish(JSON.parse(d.r));
+ };
+}
+function lintSoon(){clearTimeout(lintT);lintT=setTimeout(()=>{if(mode==='lang')markers(checkC(getCode(),lk));else if(ready&&!busy)worker.postMessage({k:'lint',id:++lintId,src:getCode()})},500)}
+function run(grade,again){
+ if(mode==='lang')return runOther();
+ if(busy&&!again)return;
+ const job=again||{src:getCode(),inputs:[],seed:Math.floor(Math.random()*1e9),check:grade?L[cur].check:'',lesson:L[cur].id};
+ job.out='';busy=job;term('<span class="d">'+(ready?'Đang chạy…':'Đang tải Python, chạy ngay khi xong…')+'</span>');
+ worker.postMessage({k:'run',src:job.src,inputs:job.inputs,seed:job.seed,check:job.check});
+}
+function finish(r){
+ clearTimeout(timer);const job=busy;if(!job)return;busy=null;$('status').textContent='Python sẵn sàng ✓';
+ let h=esc(job.out);
+ if(r.need!==undefined){term(h+esc(r.need)+'<form id="inform" style="display:flex;gap:6px"><input id="inval" autocomplete="off" aria-label="Nhập dữ liệu" placeholder="Gõ rồi nhấn Enter"><button>Gửi</button></form>');busy=job;
+  $('inform').onsubmit=e=>{e.preventDefault();job.inputs.push($('inval').value);run(false,job)};$('inval').focus();return}
+ if(!r.ok){h+=`\n<span class="e">✖ Dòng ${r.line} - ${esc(r.type)}: ${esc(r.msg)}</span>\n<span class="w">👉 ${esc(help(r.type,r.msg))}</span>`;markers([{line:r.line,type:r.type,msg:r.msg}])}
+ else{markers([]);
+  if(r.passed===true){h+='\n<span class="g">🎉 Đúng rồi! Bài đã hoàn thành.</span>';done[job.lesson]=1;store.set('done',done);side()}
+  else if(r.passed===false)h+=`\n<span class="e">Chưa đúng yêu cầu. ${esc(r.why)}</span>\n<span class="d">Đọc lại đề, hoặc mở phần đáp án.</span>`;
+  else if(!job.out)h='<span class="d">Chạy xong, không có gì được in ra.</span>'}
+ term(h);
+}
+function stop(msg){if(!busy)return;clearTimeout(timer);const o=busy.out;busy=null;worker.terminate();boot();term(esc(o)+'\n<span class="w">■ '+(msg||'Đã dừng.')+'</span>')}
+
+function runOther(){
+ const g=LG[lk],errs=checkC(getCode(),lk);markers(errs);
+ const msg=note=>term((errs.length?`<span class="e">Có ${errs.length} chỗ nghi sai, xem tab Lỗi.</span>\n\n`:'')+note+`\nTrang này không biên dịch được ${g.name}. Mở <a href="${g.run}" target="_blank" rel="noopener" style="color:var(--acc)">trình chạy ${g.name} online</a>, xóa code có sẵn, dán vào rồi bấm Run.\n\n<span class="d">Chạy trên máy bạn (file ${g.file}): ${esc(g.local)}</span>`);
+ const bad='<span class="w">Chưa chép được. Hãy bôi đen code rồi chép tay.</span>';
+ msg('<span class="d">Đang chép code…</span>');
+ try{navigator.clipboard.writeText(getCode()).then(()=>msg('<span class="g">✓ Đã chép code.</span>'),()=>msg(bad))}catch(e){msg(bad)}
+}
+
+/* ---------- Giải thích ---------- */
+const EX=[[/^#/,'Ghi chú cho người đọc, máy bỏ qua.'],[/^from (\S+) import (.+)/,'Lấy $2 từ thư viện $1.'],[/^import (.+)/,'Nạp thư viện $1.'],[/^class (\w+)/,'Tạo lớp (khuôn đối tượng) $1.'],[/^def (\w+)\((.*)\)/,'Định nghĩa hàm $1, nhận: ($2). Chỉ chạy khi được gọi.'],[/^@(\w+)/,'Bọc hàm bên dưới bằng decorator $1.'],[/^elif (.+):/,'Nếu các điều kiện trên sai, thử: $1.'],[/^if (.+):/,'Chỉ chạy khối thụt vào khi: $1.'],[/^else\s*:/,'Trường hợp còn lại.'],[/^for (.+?) in (.+):/,'Lặp: lần lượt lấy $1 từ $2.'],[/^while (.+):/,'Lặp chừng nào còn đúng: $1.'],[/^try\s*:/,'Thử chạy đoạn có thể gây lỗi.'],[/^except(.*):/,'Xử lý khi có lỗi$1.'],[/^finally\s*:/,'Luôn chạy, có lỗi hay không.'],[/^with (.+):/,'Mở tài nguyên và tự đóng khi xong: $1.'],[/^return\b(.*)/,'Trả kết quả$1 và thoát hàm.'],[/^yield (.+)/,'Sinh ra $1 rồi tạm dừng.'],[/^raise (.+)/,'Chủ động báo lỗi $1.'],[/^assert (.+)/,'Kiểm tra điều này phải đúng: $1.'],[/^break/,'Thoát vòng lặp.'],[/^continue/,'Sang lượt lặp kế tiếp.'],[/^pass/,'Không làm gì, giữ chỗ.'],[/^print\((.*)\)/,'In ra màn hình: $1.'],[/^([\w.\[\]"']+)\s*([+\-*\/]|\/\/)=\s*(.+)/,'Cập nhật $1 bằng phép $2 với $3.'],[/^([\w.\[\]"', ]+?)\s*=(?!=)\s*input\((.*)\)/,'Hỏi người dùng và lưu chuỗi nhập vào $1.'],[/^([\w.\[\]"', ]+?)\s*=(?!=)\s*(.+)/,'Gán cho $1 giá trị $2.'],[/^(\w+)\.append\((.*)\)/,'Thêm $2 vào cuối $1.'],[/^([\w.]+)\((.*)\)$/,'Gọi hàm $1.']];
+const EXC=[[/^\/\//,'Ghi chú, máy bỏ qua.'],[/^#include\s*(.+)/,'Nạp thư viện $1.'],[/^(using|import|use) (.+?);/,'Dùng thư viện $2.'],[/\bmain\s*\(/,'Hàm main: chương trình bắt đầu từ đây.'],[/^(public )?(class|struct|enum) (\w+)/,'Khai báo kiểu $3.'],[/^(if|else if)\b/,'Rẽ nhánh theo điều kiện.'],[/^(} )?else\b/,'Trường hợp còn lại.'],[/^(for|foreach|while)\b/,'Vòng lặp.'],[/^match\b/,'So khớp từng trường hợp.'],[/^(try|catch|} catch)\b/,'Xử lý lỗi.'],[/(printf|println!?|WriteLine|cout)\b/,'In ra màn hình.'],[/^return\b/,'Trả kết quả và thoát hàm.'],[/^let mut (\w+)/,'Tạo biến $1, được phép sửa.'],[/^let (\w+)/,'Tạo biến $1, không sửa được.'],[/^fn (\w+)/,'Định nghĩa hàm $1.'],[/^[\w<>\[\]]+\s+\*?(\w+)\s*\([^)]*\)\s*(\{|=>)/,'Định nghĩa hàm $1.'],[/^[\w<>\[\], ]+\s+\*?(\w+)(\[\w*\])?\s*=/,'Khai báo biến $1 và gán giá trị.']];
+function explain(){
+ const rows=getCode().split('\n').map((s,i)=>{const t=s.trim();if(!t||/^[{}();]+$/.test(t))return'';const m=(mode==='lang'?EXC:EX).find(x=>x[0].test(t));const g=m&&t.match(m[0]);
+  const why=m?m[1].replace(/\$(\d)/g,(_,n)=>g[n]||''):'Phần tiếp của câu lệnh hoặc biểu thức.';return`<div class="box"><b>Dòng ${i+1}</b> <code class="w">${esc(t)}</code><br>${esc(why)}</div>`}).join('');
+ const l=mode==='lang'?lcur():mode==='learn'?L[cur]:null, head=l?`<div class="box"><b>Tác dụng:</b> ${esc(l.what)}<br><b>Dùng khi:</b> ${esc(l.when)}</div>`:'';
+ views.exp=head+rows||'Chưa có code.';show('exp');
+}
+
+/* ---------- Bài học ---------- */
+function side(){$('prog').textContent=`Hoàn thành ${Object.keys(done).length}/${L.length} bài Python`;
+ if(mode==='lang'){const g=LG[lk];$('side').innerHTML=g.L.map((l,i)=>(i&&g.L[i-1].ch===l.ch?'':`<h4>${g.name} · ${l.ch}</h4>`)+`<button data-i="${i}" class="${i===li?'on':''}">${i+1}. ${l.t}</button>`).join('');
+  $('langbar').innerHTML=Object.entries(LG).map(([k,v])=>`<button data-k="${k}" class="${k===lk?'on':''}">${v.name}</button>`).join('')+`<a href="${g.run}" target="_blank" rel="noopener">Trình chạy online ↗</a>`;return}
+ let h='',p='';L.forEach((l,i)=>{if(l.ph!==p){p=l.ph;h+=`<h4>${p}</h4>`}h+=`<button data-i="${i}" class="${i===cur?'on':''}">${done[l.id]?'✅':'▫️'} ${i+1}. ${l.t}</button>`});$('side').innerHTML=h}
+function lesson(){const g=mode==='lang'&&LG[lk],l=g?lcur():L[cur];$('lesson').innerHTML=`${g?`<div class="box"><b>${g.name} dùng để:</b> ${esc(g.use)}</div>`:''}<div class="d">${g?g.name+' · '+l.ch:l.ph} · Bài ${(g?li:cur)+1}</div><h2>${l.t}</h2>
+<div class="box"><h3>Tác dụng</h3>${esc(l.what)}</div><div class="box"><h3>Dùng trong trường hợp nào</h3>${esc(l.when)}</div>
+<h3>Ví dụ</h3><pre>${esc(l.code)}</pre><p class="d">Ví dụ đã nằm sẵn trong khung code. Chạy thử, sửa vài chỗ, rồi làm bài tập.</p>
+<div class="box"><h3>✏️ Bài tập</h3>${esc(l.task)}<p class="d">${g?'Viết vào khung code, chạy bằng trình online rồi so với đáp án.':'Viết vào khung code rồi bấm “✔ Chấm bài”.'}</p><details><summary>Xem đáp án (thử tự làm trước)</summary><pre>${esc(l.sol)}</pre></details></div>
+<button data-go="-1">← Bài trước</button> <button data-go="1">Bài sau →</button>`;$('lesson').scrollTop=0}
+function open(i){if(mode==='lang'){const n=LG[lk].L.length;li=(i+n)%n;store.set('li',li);store.set('lk',lk)}else{cur=(i+L.length)%L.length;store.set('cur',cur)}side();lesson();setCode(stored());term(views.term=`<span class="d">Bấm ▶ Chạy để xem kết quả.</span>`);views.exp='<span class="d">Bấm 💡 Giải thích code.</span>'}
+function fileBar(){$('files').innerHTML=Object.keys(files).map(f=>`<button data-f="${esc(f)}" class="${f===file?'on':''}">${esc(f)}</button>`).join('')+'<button data-new>＋ File mới</button>'}
+function view(v){
+ if(busy)stop();
+ for(const b of $('nav').children)b.classList.toggle('on',b.dataset.v===v);
+ const code=v==='learn'||v==='play'||v==='lang';$('work').style.display=code?'':'none';
+ for(const p of document.querySelectorAll('.page'))p.style.display=p.id===v?'block':'none';
+ if(code){mode=v;$('work').classList.toggle('play',v==='play');$('check').hidden=v!=='learn';$('langbar').hidden=v!=='lang';$('run').textContent=v==='lang'?'⧉ Chép & chạy online':'▶ Chạy (Ctrl+Enter)';
+  if(ed)monaco.editor.setModelLanguage(ed.getModel(),v==='lang'?LG[lk].mono:'python');fileBar();side();lesson();setCode(stored());views.exp='<span class="d">Bấm 💡 Giải thích code.</span>';term('<span class="d">Bấm nút chạy để xem hướng dẫn hoặc kết quả.</span>')}
+}
+function tryCode(s){let n=1;while(files[`tool${n}.py`])n++;file=`tool${n}.py`;files[file]=s;store.set('files',files);view('play')}
+
+$('nav').onclick=e=>{const v=e.target.dataset.v;v&&view(v)};
+$('side').onclick=e=>{const b=e.target.closest('button');b&&!busy&&open(+b.dataset.i)};
+$('langbar').onclick=e=>{const k=e.target.dataset.k;if(!k)return;lk=k;li=0;if(ed)monaco.editor.setModelLanguage(ed.getModel(),LG[k].mono);open(0)};
+$('lesson').onclick=e=>{const g=e.target.dataset.go;if(g){stop();open((mode==='lang'?li:cur)+ +g)}};
+$('files').onclick=e=>{const d=e.target.dataset;if(d.f){file=d.f}else if('new'in d){let n=1;while(files[`file${n}.py`])n++;file=`file${n}.py`;files[file]='';store.set('files',files)}else return;fileBar();setCode(files[file])};
+$('tabs2').onclick=e=>{const b=e.target.closest('button');b&&show(b.dataset.t)};
+$('out').onclick=e=>{const b=e.target.closest('[data-line]');if(b&&ed){const n=+b.dataset.line;ed.revealLineInCenter(n);ed.setPosition({lineNumber:n,column:1});ed.focus()}};
+$('run').onclick=()=>{if(busy)stop();run(false)};$('check').onclick=()=>{if(busy)stop();run(true)};$('stop').onclick=()=>stop();$('explain').onclick=explain;
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(getCode());$('status').textContent='Đã chép ✓'}catch(e){$('status').textContent='Hãy bôi đen rồi Ctrl+C'}};
+let armed=0;$('reset').onclick=()=>{if(Date.now()-armed>3000){armed=Date.now();$('status').textContent='Bấm lần nữa để thay code đang viết';return}armed=0;setCode(mode==='learn'?L[cur].code:mode==='lang'?lcur().code:'print("Xin chào")\n');save()};
+
+/* ---------- Công cụ ---------- */
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const b64=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.trim()),c=>c.charCodeAt(0)));
+const lesson_=t=>L.find(l=>l.t===t).code;
+const TOOLS=[
+['Kiểm tra độ mạnh mật khẩu','Đừng gõ mật khẩu thật. Gõ mẫu tương tự.',s=>{let p=0;if(/[a-z]/.test(s))p+=26;if(/[A-Z]/.test(s))p+=26;if(/\d/.test(s))p+=10;if(/[^a-zA-Z0-9]/.test(s))p+=32;const b=Math.round(s.length*Math.log2(p||1));return`${s.length} ký tự, tối đa ~${b} bit: ${s.length<12||b<60?'YẾU':b<80?'KHÁ':'MẠNH'}\n(Từ quen thuộc như "Password123!" vẫn yếu)`},lesson_('Lưu mật khẩu an toàn')],
+['Tạo mật khẩu ngẫu nhiên','Nhập độ dài (8-64).',s=>{const n=Math.min(64,Math.max(8,parseInt(s)||16)),a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#$%&*?';let r='';while(r.length<n){const x=crypto.getRandomValues(new Uint8Array(1))[0];if(x<256-256%a.length)r+=a[x%a.length]}return r},`import secrets, string
+bang = string.ascii_letters + string.digits + "!@#$%&*?"
+print("".join(secrets.choice(bang) for _ in range(16)))`],
+['Băm SHA-256','Văn bản bất kỳ.',sha,lesson_('Băm (hash)')],
+['Mã hóa Base64','Base64 chỉ là đổi dạng, không phải bảo mật.',b64,`import base64
+print(base64.b64encode("xin chào".encode()).decode())`],
+['Giải Base64','Dán chuỗi Base64.',unb64,`import base64
+print(base64.b64decode("eGluIGNow6Bv").decode())`],
+['Caesar','Dạng: số_dịch văn_bản. Ví dụ: 3 hello',s=>{const m=s.match(/^(-?\d+) ([\s\S]*)/);if(!m)return'Nhập dạng: 3 hello';return m[2].replace(/[a-z]/gi,c=>{const g=c<='Z'?65:97;return String.fromCharCode(((c.charCodeAt(0)-g+ +m[1])%26+26)%26+g)})},lesson_('Mã hóa cổ điển')],
+['Đổi hệ số','Nhập số thập phân, 0x.. hoặc 0b..',s=>{const n=BigInt(s.trim());return`Thập phân: ${n}\nNhị phân: ${n.toString(2)}\nBát phân: ${n.toString(8)}\nThập lục: ${n.toString(16)}`},`n = 255
+print(bin(n), oct(n), hex(n), int("ff", 16))`],
+['Định dạng JSON','Dán JSON để kiểm tra và làm đẹp.',s=>JSON.stringify(JSON.parse(s),null,2),lesson_('JSON và Regex')],
+['Tính mạng con','Ví dụ: 192.168.1.77/26',s=>{const m=s.trim().match(/^(\d+)\.(\d+)\.(\d+)\.(\d+)\/(\d+)$/);if(!m||m.slice(1,5).some(x=>+x>255)||+m[5]>32)return'Sai định dạng';const ip=((m[1]<<24)|(m[2]<<16)|(m[3]<<8)|+m[4])>>>0,k=+m[5],mk=k?(0xffffffff<<(32-k))>>>0:0,f=x=>[24,16,8,0].map(b=>x>>>b&255).join('.');return`Mạng: ${f((ip&mk)>>>0)}\nMask: ${f(mk)}\nBroadcast: ${f((ip|~mk)>>>0)}\nSố địa chỉ: ${2**(32-k)}`},lesson_('Mạng và địa chỉ IP')],
+['Đếm văn bản','Dán đoạn văn.',s=>`Ký tự: ${s.length}\nTừ: ${(s.trim().match(/\S+/g)||[]).length}\nDòng: ${s.split('\n').length}`,`s = "một hai ba"
+print(len(s), len(s.split()), len(s.splitlines()))`]];
+$('toolgrid').innerHTML=TOOLS.map((t,i)=>`<div class="box"><b>${t[0]}</b><span class="d">${t[1]}</span><textarea id="ti${i}" rows="2" aria-label="${t[0]}"></textarea><div><button data-run="${i}" class="pri">Thực hiện</button> <button data-code="${i}">Xem code Python</button></div><pre id="to${i}">…</pre></div>`).join('');
+$('toolgrid').onclick=async e=>{const d=e.target.dataset;if(d.run){const o=$('to'+d.run);try{o.textContent=await TOOLS[d.run][2]($('ti'+d.run).value)}catch(x){o.textContent='Dữ liệu không hợp lệ: '+x.message}}if(d.code)tryCode(TOOLS[d.code][3])};
+
+/* ---------- Tùy chỉnh ---------- */
+const SITE={name:"PyLab",logo:""}; /*SITE*/
+let site={...SITE,...store.get('site',{})}, draftLogo=site.logo;
+const siteLine=()=>'const SITE='+JSON.stringify({name:$('sname').value.trim()||'PyLab',logo:draftLogo}).replace(/</g,'\\u003c')+'; /*SITE*/';
+function brand(){$('brand').textContent=site.name;document.title=site.name+' - Học lập trình';$('logo').hidden=!site.logo;if(site.logo)$('logo').src=site.logo;$('sname').value=site.name;$('sline').value=siteLine()}
+$('slogo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=96;const s=Math.min(im.width,im.height);c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,96,96);draftLogo=c.toDataURL('image/png');$('sline').value=siteLine();$('smsg').textContent='Đã nhận ảnh. Bấm “Xem thử”.'};im.onerror=()=>$('smsg').textContent='File này không phải ảnh đọc được.';im.src=r.result};r.readAsDataURL(f)};
+$('sname').oninput=()=>$('sline').value=siteLine();
+$('ssave').onclick=()=>{site={name:$('sname').value.trim()||'PyLab',logo:draftLogo};store.set('site',site);brand();$('smsg').textContent='Đã đổi trên trình duyệt này.'};
+$('sdef').onclick=()=>{site={...SITE};draftLogo=SITE.logo;store.set('site',{});$('slogo').value='';brand()};
+$('scopy').onclick=()=>{$('sline').value=siteLine();$('sline').select();const no=()=>$('smsg').textContent='Hãy chép tay dòng đang bôi đen.';try{navigator.clipboard.writeText($('sline').value).then(()=>$('smsg').textContent='Đã chép ✓',no)}catch(e){no()}};
+brand();
+
+/* ---------- Lộ trình, tra lỗi ---------- */
+const ROAD=[['Tháng 1-2','Chương 1 và 2: cú pháp, cấu trúc dữ liệu, hàm. Làm các dự án cuối chương.'],['Tháng 3-4','Chương 3: OOP và thư viện chuẩn. Cài Python + VS Code trên máy, học Git, đưa dự án lên GitHub.'],['Tháng 5-8','Chương 4: thuật toán. Mỗi ngày 1 bài trên LeetCode hoặc Codeforces. Học SQL.'],['Nhánh An ninh mạng','Chương 5, rồi: Linux, mạng TCP/IP, HTTP, OWASP Top 10. Luyện hợp pháp ở TryHackMe, picoCTF, OverTheWire.'],['Nhánh AI','Chương 6, rồi: đại số tuyến tính, đạo hàm, xác suất; PyTorch; thử Kaggle.'],['Trước khi vào đại học','Giữ chắc Toán và tiếng Anh, có 2-3 dự án trên GitHub, biết tự đọc tài liệu.']];
+$('road').innerHTML='<h2>Lộ trình đến đại học</h2><p class="d">Mốc thời gian gợi ý khi học khoảng 1 giờ mỗi ngày.</p>'+ROAD.map(r=>`<div class="box"><h3>${r[0]}</h3>${r[1]}</div>`).join('')+'<div class="box"><h3>Dự án nên tự làm</h3>Sổ ghi chú dòng lệnh · Quản lý chi tiêu bằng SQLite · Công cụ kiểm tra file bị sửa bằng hash · Bộ phân tích log · Mô hình phân loại thư rác.</div>';
+$('errs').innerHTML='<h2>Tra lỗi thường gặp</h2><table><tr><th>Loại lỗi</th><th>Cách sửa</th></tr>'+HELP.filter(h=>h[1].source!=='.').concat(HELP.filter(h=>h[1].source==='.')).map(h=>`<tr><td><code>${h[0]}</code></td><td>${h[2]}</td></tr>`).join('')+'</table>';
+const st=document.createElement('style');st.textContent='.badline{background:rgba(255,93,108,.18)}';document.head.append(st);
+
+side();lesson();fileBar();show('term');boot();initEditor();
+</script>
+<script>
+(()=>{
+const R=String.raw;
+const lang=(name,mono,file,use,rows)=>({name,mono,file,use,run:'https://onecompiler.com/',local:'mở bằng trình duyệt hoặc công cụ tương ứng',
+ L:rows.map(([t,what,when,code,task,sol])=>({t,what,when,code,task,sol,check:'',ch:'Chương 1. Cơ bản'}))});
+
+LG.html=lang('HTML','html','index.html','Dựng khung và nội dung cho mọi trang web.',[
+['Khung trang','<!DOCTYPE html> báo đây là HTML5; head chứa thông tin, body chứa nội dung.','Bắt đầu mọi trang.','<!DOCTYPE html>\n<html lang="vi">\n<head><meta charset="utf-8"><title>Trang của tôi</title></head>\n<body>\n  <h1>Xin chào</h1>\n  <p>Đoạn văn đầu tiên.</p>\n</body>\n</html>','Thêm một thẻ h2.','<h2>Tiêu đề phụ</h2>'],
+['Link và ảnh','a tạo liên kết (href), img chèn ảnh (src, alt).','Điều hướng, minh họa.','<a href="https://developer.mozilla.org">Tài liệu MDN</a>\n<img src="anh.png" alt="Mô tả ảnh" width="200">','Tạo link tới python.org.','<a href="https://python.org">Python</a>'],
+['Danh sách và bảng','ul/ol/li là danh sách; table/tr/th/td là bảng.','Trình bày dữ liệu.','<ul><li>HTML</li><li>CSS</li></ul>\n<table border="1">\n  <tr><th>Tên</th><th>Điểm</th></tr>\n  <tr><td>An</td><td>9</td></tr>\n</table>','Thêm một hàng vào bảng.','<tr><td>Bình</td><td>8</td></tr>'],
+['Form','form gom các ô nhập; input, label, button.','Đăng nhập, tìm kiếm. Máy chủ vẫn phải kiểm tra lại dữ liệu.','<form>\n  <label>Tên <input name="ten" required></label>\n  <button type="button">Gửi</button>\n</form>','Thêm ô mật khẩu.','<input type="password" name="mk">']]);
+
+LG.css=lang('CSS','css','style.html','Trang trí và sắp xếp trang web.',[
+['Bộ chọn và màu','Cú pháp: bộ_chọn { thuộc_tính: giá_trị; }','Tô màu, đổi chữ.','<style>\n  h1 { color: teal; }\n  .hop { padding: 12px; border: 2px solid; }\n</style>\n<h1>Tiêu đề</h1>\n<div class="hop">Hộp</div>','Đổi h1 thành màu đỏ.','h1 { color: red; }'],
+['Flexbox','display:flex xếp các phần tử thành hàng hoặc cột.','Bố cục menu, thẻ.','<style>\n  .hang { display: flex; gap: 10px; justify-content: center; }\n  .hang div { padding: 20px; background: #ddd; }\n</style>\n<div class="hang"><div>1</div><div>2</div></div>','Xếp theo cột.','.hang { flex-direction: column; }']]);
+
+LG.js=lang('JavaScript','javascript','app.html','Làm trang web tương tác; cũng chạy được trên máy chủ (Node.js).',[
+['Biến và in','const không đổi, let đổi được. Ở trang này dùng document.write để thấy kết quả.','Mọi chương trình JS.','<script>\nconst ten = "An";\nlet diem = 8;\ndiem += 1;\ndocument.write(`${ten}: ${diem}`);\n<\/script>','In tổng 5 + 7.','document.write(5 + 7);'],
+['Hàm và mảng','Hàm mũi tên; map, filter xử lý mảng.','Biến đổi dữ liệu.','<script>\nconst ds = [1, 2, 3, 4];\ndocument.write(ds.filter(x => x % 2 === 0).map(x => x * x));\n<\/script>','Nhân đôi mỗi phần tử.','ds.map(x => x * 2)'],
+['Sự kiện','addEventListener chạy code khi người dùng bấm.','Nút, form. Dùng textContent thay innerHTML để tránh XSS.','<button id="b">Bấm</button>\n<p id="p"></p>\n<script>\nlet n = 0;\nb.addEventListener("click", () => p.textContent = ++n);\n<\/script>','Mỗi lần bấm cộng 2.','p.textContent = n += 2']]);
+
+LG.sql=lang('SQL','sql','truy_van.sql','Hỏi và sửa dữ liệu trong cơ sở dữ liệu.',[
+['SELECT','Lấy dữ liệu, lọc bằng WHERE, sắp bằng ORDER BY.','Xem dữ liệu.',"CREATE TABLE hs(ten TEXT, diem INT);\nINSERT INTO hs VALUES ('An', 9), ('Binh', 6);\nSELECT ten FROM hs WHERE diem > 7 ORDER BY ten;",'Lấy mọi cột.','SELECT * FROM hs;'],
+['UPDATE và DELETE','Sửa và xóa dòng. Luôn có WHERE, nếu không sẽ tác động cả bảng.','Cập nhật dữ liệu.',"UPDATE hs SET diem = 10 WHERE ten = 'An';\nDELETE FROM hs WHERE diem < 5;",'Sửa điểm của Binh thành 8.',"UPDATE hs SET diem = 8 WHERE ten = 'Binh';"]]);
+
+const D={
+Python:'print(|In ra màn hình;input(|Đọc chữ người dùng gõ;int(|Đổi sang số nguyên;len(|Đếm số phần tử;range(|Dãy số để lặp;def |Tạo hàm;return|Trả kết quả;if |Nếu;for |Lặp qua từng phần tử;while |Lặp khi còn đúng;import |Nạp thư viện;class |Tạo lớp;try:|Thử đoạn dễ lỗi;except|Bắt lỗi;open(|Mở file;.append(|Thêm vào cuối danh sách',
+C:'#include|Nạp thư viện;printf(|In theo mẫu;scanf(|Đọc dữ liệu;int |Kiểu số nguyên;malloc(|Xin bộ nhớ;free(|Trả bộ nhớ;struct |Gom nhiều trường;strlen(|Độ dài chuỗi;fopen(|Mở file',
+'C++':'cout|In ra;cin|Đọc vào;vector<|Mảng co giãn;string |Chuỗi;auto |Tự suy kiểu;class |Tạo lớp;sort(|Sắp xếp',
+'C#':'Console.WriteLine(|In một dòng;Console.ReadLine(|Đọc một dòng;var |Tự suy kiểu;foreach|Lặp qua phần tử;using |Dùng thư viện;new |Tạo đối tượng',
+Java:'System.out.println(|In một dòng;public |Ai cũng truy cập được;static |Thuộc về lớp;void |Không trả giá trị;class |Tạo lớp;new |Tạo đối tượng',
+Rust:'println!|In một dòng;let |Tạo biến;mut |Cho phép sửa;fn |Tạo hàm;match |So khớp trường hợp;Vec|Mảng co giãn',
+HTML:'<h1|Tiêu đề lớn;<p|Đoạn văn;<a |Liên kết;<img|Ảnh;<div|Khối chung;<form|Biểu mẫu;<input|Ô nhập;<button|Nút bấm;<ul|Danh sách;<table|Bảng;<script|Chứa JavaScript;<style|Chứa CSS',
+CSS:'color:|Màu chữ;background|Nền;margin|Khoảng cách ngoài;padding|Khoảng cách trong;border|Viền;display:|Kiểu hiển thị;font-size|Cỡ chữ',
+JavaScript:'const |Hằng;let |Biến;=>|Hàm mũi tên;document.write(|Ghi ra trang;console.log(|In ra bảng điều khiển;addEventListener(|Nghe sự kiện;fetch(|Gọi máy chủ;textContent|Đặt chữ an toàn;innerHTML|Chèn HTML, cẩn thận XSS',
+SQL:'SELECT|Lấy dữ liệu;FROM|Từ bảng nào;WHERE|Điều kiện lọc;INSERT|Thêm dòng;UPDATE|Sửa dòng;DELETE|Xóa dòng;JOIN|Ghép bảng;CREATE TABLE|Tạo bảng',
+'Bảo mật web':'XSS|Chèn mã vào trang; chống bằng escape đầu ra;SQL injection|Đổi câu SQL qua ô nhập; chống bằng tham số ?;CSRF|Lừa trình duyệt gửi yêu cầu; chống bằng token;IDOR|Xem dữ liệu người khác bằng cách đổi ID; chống bằng kiểm tra quyền;Bug bounty|Chỉ kiểm thử trang có công bố chương trình, đúng phạm vi;Nơi luyện|PortSwigger Web Security Academy, TryHackMe, picoCTF, OWASP Juice Shop'};
+// Tách mục theo dấu ; đứng ngay trước một tên lệnh
+const items=s=>s.split(/;(?=[^;|]+\|)/).map(x=>x.split('|'));
+
+const sec=document.createElement('section');sec.className='page';sec.id='wiki';
+sec.innerHTML='<h2>Bách khoa lệnh</h2><input id="wq" placeholder="Tìm lệnh hoặc ý nghĩa, ví dụ: print" aria-label="Tìm lệnh"><div id="wl"></div>';
+document.body.append(sec);
+const draw=()=>{const q=$('wq').value.toLowerCase();$('wl').innerHTML=Object.entries(D).map(([n,s])=>{const r=items(s).filter(([c,m])=>(n+c+m).toLowerCase().includes(q));return r.length?`<h3>${n}</h3><table>${r.map(([c,m])=>`<tr><td><code>${esc(c)}</code></td><td>${esc(m)}</td></tr>`).join('')}</table>`:''}).join('')||'<p>Không tìm thấy. Thử từ khác.</p>'};
+$('wq').oninput=draw;draw();
+
+const btn=document.createElement('button');btn.dataset.v='wiki';btn.textContent='📚 Bách khoa lệnh';$('nav').append(btn);
+$('nav').querySelector('[data-v=lang]').textContent='🌐 Ngôn ngữ khác';
+$('nav').querySelector('[data-v=admin]').remove();
+
+const web=['html','css','js'];
+const oldCheck=checkC;checkC=(s,k)=>[...web,'sql'].includes(k)?[]:oldCheck(s,k);
+const oldRun=runOther;runOther=()=>{
+ if(!web.includes(lk))return oldRun();
+ term('');const f=document.createElement('iframe');f.sandbox='allow-scripts';f.title='Xem trước';f.style.cssText='width:100%;height:260px;background:#fff;border:0';f.srcdoc='<meta charset="utf-8">'+getCode();$('out').append(f);
+};
+
+const oldExplain=$('explain').onclick;
+$('explain').onclick=()=>{
+ if(mode!=='lang')return oldExplain();
+ const list=items(D[LG[lk].name]);
+ views.exp=getCode().split('\n').map((s,i)=>{const hit=list.filter(([c])=>s.includes(c));return hit.length?`<div class="box"><b>Dòng ${i+1}</b> <code>${esc(s.trim())}</code><br>${hit.map(([c,m])=>`<code class="w">${esc(c)}</code> ${esc(m)}`).join('<br>')}</div>`:''}).join('')||'Chưa nhận ra lệnh nào.';show('exp');
+};
+})();
+</script>
+</body>
+</html>
